@@ -2,7 +2,7 @@
 
 BUILD · CREATE · GROW
 
-Independent cinematic personal website for Mohammad Sina Movasseghi Nezhad. The current version is an interactive prototype, not the final production art direction.
+Independent cinematic personal website for Mohammad Sina Movasseghi Nezhad. **Current live website:** cinematic open-Arctic V2 published at https://muskox.movasseghistore.com/ . Its tracked source is [experience/v2](experience/v2/) (HTML/CSS/custom Three.js 3D world, sculpted musk ox, original logo extrusion, scroll choreography and moving 2D fallback). This remains an artistic iteration, not owner-approved final photorealism. The repository's root index.html is the LEGACY prototype: do not redeploy that file over V2.
 
 ## Run
 Open `index.html` in a modern browser, or serve it with a static HTTP server. No dependencies or build process required. WebGL is used when supported, with a Canvas fallback and reduced-motion handling.
