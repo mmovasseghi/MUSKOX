@@ -15,3 +15,6 @@ These are intended for a private owner archive, not public publication. Exact or
 - Web reference URLs are listed in PROJECT-BRIEF.md. Third-party images and videos displayed in chat were references; no claim of redistribution rights or downloaded originals.
 ## Future assets
 Log filename, purpose, provenance, date, exact durable path/URL, hash where possible, licensing, privacy classification and whether generated or original. Never publish private attachments in this public repository or serve archive files under public web root.
+
+## Verified private recovery pack
+2026-12-16: MUSKOX-private-recovery-2026-12-16.zip created (13,868,372 bytes; 18 source files plus MANIFEST.json and START-HERE.txt; ZIP integrity checked), including original logo references, resume, credentials, both generated concept boards, DNS screenshots, earlier motion concept, prototype and test screenshot. SHA-256 per file in manifest. Uploaded successfully to the owner's ChatGPT Library under the same filename; not committed to public GitHub. In a new chat search Library by this exact filename or ask owner to attach their downloaded copy. Some generated files are duplicate representations, not 18 distinct designs. This is not a complete conversation export.
