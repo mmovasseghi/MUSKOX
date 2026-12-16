@@ -17,3 +17,6 @@ Last checkpoint: 2026-12-16. This is a durable, sanitized reconstruction of the 
 Repository: https://github.com/mmovasseghi/MUSKOX
 SentinelX checkpoint: sxc_E01WZ3F7 (revision 1 at initial save). Restore via the connected plugin, not from a guessed host.
 Private originals: owner-controlled downloadable backup; do not assume the public repo contains all original files. Ask owner to supply the private archive if not available.
+
+## Deployment pointer — 2026-12-16 (IMPORTANT)
+The live site has been replaced by the original open-Arctic V2 redesign at https://muskox.movasseghistore.com/. **Use `experience/v2/` as the deployed first-party source.** The repository root `index.html` is now a retained LEGACY prototype. Current source SHA is GitHub commit `d8b0dd8954f107ced9a053448d2197855eb709fa` (documentation updates after this commit do not alter site). On the origin the pinned Three.js r187 vendor bundles are present; fresh installs run `experience/v2/setup-vendor.sh` on a development machine. Public hosting is isolated to the MUSKOX document root; never alter the shared WeSwapX miniapp and financial service. Current visuals are stylized and still need owner-level visual review, not yet a photoreal AAA-complete experience. See HISTORY entry 015, updated STATE and ASSETS for full verified details.
