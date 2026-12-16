@@ -102,6 +102,7 @@ div.guide{padding:36px 28px 25px}
 .guide form{display:flex;gap:10px;padding:12px 17px;font-size:1rem}
 .guide input{flex:1;min-width:0}
 .answer{overflow-wrap:anywhere}
+.privacy{display:block;margin-top:14px;line-height:1.5;color:#b4cde2}
 .answer small{color:var(--ice);display:block;margin-bottom:1.4rem}
 .fa :is(.eyebrow,.tagline,.controls button,.scroll,.years){letter-spacing:0;font-size:1rem}
 .fa .language{font-size:.85rem!important}

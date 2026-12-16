@@ -39,5 +39,6 @@ export default function Guide({lang}: {lang: Language}) {
       <input aria-label={fa?"سؤال":"Question"} maxLength={300} placeholder={fa?"سؤالت رو بنویس":"Ask a question"} value={input} onChange={e=>setInput(e.target.value)}/>
       <button disabled={pending || !input.trim()}>{fa?"ارسال":"Send"}</button>
     </form>
+    <small className="privacy">{fa?"ممکنه سؤالت برای پاسخ به هوش مصنوعی از طریق Vercel فرستاده بشه. اطلاعات خصوصی ننویس.":"Questions may be sent through Vercel AI Gateway. Keep personal details out."}</small>
   </div>;
 }

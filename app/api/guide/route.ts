@@ -29,9 +29,9 @@ export async function POST(request: Request) {
   if (model && (process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN)) {
     try {
       const { text } = await generateText({
-        model, maxOutputTokens: 220, maxRetries: 0,
+        model, maxOutputTokens: 800, maxRetries: 0,
         abortSignal: AbortSignal.any([request.signal, AbortSignal.timeout(12000)]),
-        system: "Answer in " + lang + " as a guide to Sina’s site, in two short plain text sentences. Use only the following public story. Decline unrelated requests. Do not speculate or give financial guidance. " + JSON.stringify(stories[lang]),
+        system: "Answer in " + (lang === "fa" ? "Persian" : "English") + " as a guide to Sina’s site, in two short plain text sentences. Use only the following public story. Do not present yourself as Sina. Decline unrelated requests. Do not speculate or give financial guidance. " + JSON.stringify(stories[lang]),
         prompt: question,
       });
       if (text.trim()) return Response.json({ answer: text, source: "ai" });
