@@ -19,3 +19,6 @@
 .chapter.active .hero-mark{opacity:.13}
 @media(max-width:800px){.hero-title{font-size:clamp(54px,10vw,87px)}.hero-mark{opacity:.08!important;top:19%;right:-25%;width:110vw}.chapter{min-height:640px}}
 @media(max-width:470px){.hero-title{font-size:clamp(46px,11vw,64px)}.chapter-inner{padding-top:110px!important}}
+
+/* Avoid doubling the signature in the 2D art-direction fallback. */
+body.cinema-lite .hero-mark{opacity:.05!important;filter:blur(17px)}

@@ -21,7 +21,7 @@ function refreshUI(stage){
  bar.style.height=(fraction*100).toFixed(2)+'%';
 }
 function tick(){const stage=getStage();lastStage+=(stage-lastStage)*(reduce.matches?1:.085);refreshUI(stage);
- try{world?.animate(lastStage,pointer,!reduce.matches)}catch(error){console.error('MUSKOX WebGL runtime fallback',error);world=null;body.classList.remove('webgl-ready');document.getElementById('fallback-note').hidden=true}
+ try{world?.animate(lastStage,pointer,!reduce.matches)}catch(error){console.error('MUSKOX WebGL runtime fallback',error);body.classList.remove('webgl-ready');body.classList.add('cinema-lite');world=createFallback(document.getElementById('world-canvas'));document.getElementById('fallback-note').hidden=true}
  requestAnimationFrame(tick)}
 async function init3D(){try{
  const canvas=document.getElementById('world-canvas');const gl=canvas.getContext('webgl2',{antialias:innerWidth>800,alpha:true,depth:true});

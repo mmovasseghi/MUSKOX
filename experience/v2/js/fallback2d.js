@@ -49,7 +49,7 @@ export function createFallback(canvas){
  function resize(){width=Math.max(320,innerWidth);height=Math.max(320,innerHeight);dpr=Math.min(devicePixelRatio||1,1.55);replacement.width=Math.round(width*dpr);replacement.height=Math.round(height*dpr);replacement.style.width=width+'px';replacement.style.height=height+'px'}
  let last=0,accum=0;
  function render(ms){requestAnimationFrame(render);const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;if(width!==innerWidth||height!==innerHeight)resize();if(dt<.005)return;
-  accum+=dt;const t=accum;const W=width,H=height;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  if(p.motion)accum+=dt;const t=accum;const W=width,H=height;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
   let stage=p.stage;const scene=Math.min(6,Math.max(0,Math.round(stage)));const shift=stage*56+p.pointer.x*9;
   let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#020c19');sky.addColorStop(.53,'#174363');sky.addColorStop(1,'#0a1c2b');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
   // moon & glow
