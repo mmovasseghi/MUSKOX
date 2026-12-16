@@ -1,0 +1,21 @@
+# Project brief — MUSKOX
+## Confirmed by owner
+- Preferred name: سینا (Sina). Brand spelling: MUSKOX; owner also informally typed MASKOX. Full English name Mohammad Sina Movasseghi Nezhad. Computer engineering background; programming since 1394 Solar Hijri (~2015). Primary specialty .NET. CTO / senior technology and software development role at Weket; end-to-end responsibility for WeSwapX design and development. Do not advertise unverified credentials, every database or every technology as mastered.
+- MUSKOX is not an incidental theme: it is the central character, visual identity and story. Owner describes strength, resilience, loyalty/protection, kindness and hard work. Horned M stands for MUSKOX, Mohammad and Movasseghi. Use original logo geometry, not an invented replacement. Existing visual tagline BUILD · CREATE · GROW.
+- Audience includes nontechnical people. The site itself should demonstrate ability, not list stacks, skill percentages or technical jargon. Collaboration through Weket. Personal ambition and human side can appear subtly.
+- Strong preference for https://www.igloo.inc/ : icy immersive 3D experience, BUT its animation quantity is below the owner's target. Must be much more animated and cinematic while remaining exceptionally fluid, elegant, coherent and usable.
+- Scroll-driven camera, complex scene transitions, high quality 3D models, continuous environment motion, soft UI, smooth buttons/menu/scroll/touch, no stiff cards, no forced long loading. Desktop/mobile responsive, adaptive GPU quality, reduced-motion and accessible fallback. No copying reference source or branding.
+- User corrected assistant: do not generate images/posters instead of implementing the site. Think before action; deliver working website. Existing concept images are references, not approved final design.
+- Protect WeSwapX absolutely. Independent static-first architecture; GitHub-first deployment. Do not use the old storefront host after user switched to current SentinelX host.
+## Proposed creative structure (not final approval)
+01 Arrival in snow/fog, silhouette; 02 The Beast (living musk ox: natural movement, breath, fur, gaze); 03 Logo Morph (horns into original M); 04 The Journey (learning, teaching, professional progression); 05 WeSwapX (abstract complex digital system, no sensitive details or fabricated achievements); 06 The Vault (AI credentials with verification options); 07 Finale (identity and Weket collaboration). Human side and ambitions optional, integrate into story instead of resume cards. Possible transitions: orbit, dolly, parallax, pass-through, ice transformation, controlled bursts and inertia. Optional sound off by default.
+## Proposed engineering targets
+60 FPS on capable devices, 16.7 ms frame budget, LCP <=2.5s, INP <=200ms, adaptive assets and fallback; these are goals, not measured performance. Prototype uses WebGL plus Canvas fallback. Realistic animal and volumetric logo are pending. Avoid unnecessary heavy runtime on shared exchange server.
+## References
+- https://www.igloo.inc/ (owner's primary reference)
+- https://www.landing.love/sites/igloo/ (previously suggested preview)
+- https://www.itsoffbrand.com/our-work/lando-norris (suggested motion reference)
+- https://www.bruno-simon.com/ (suggested 3D interaction)
+- https://www.apple.com/airpods-pro/ (suggested smooth scroll)
+- https://mmovasseghi.github.io/ ; https://github.com/mmovasseghi ; https://raw.githubusercontent.com/mmovasseghi/mmovasseghi/main/assets/skills-grid.svg
+- https://weswapx.com/ ; https://github.com/mmovasseghi/WeSwapX ; https://github.com/mmovasseghi/WeSwapX-Server (user-supplied; access/architecture not verified here)
