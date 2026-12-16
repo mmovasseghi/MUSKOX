@@ -1,0 +1,9 @@
+experience/v2/assets/*.webp
+experience/v2/js/
+experience/v2/css/
+experience/v2/index.html
+deploy/
+docs/
+index.html
+.qa/
+AGENTS.md
