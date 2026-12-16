@@ -19,3 +19,6 @@
 - https://www.apple.com/airpods-pro/ (suggested smooth scroll)
 - https://mmovasseghi.github.io/ ; https://github.com/mmovasseghi ; https://raw.githubusercontent.com/mmovasseghi/mmovasseghi/main/assets/skills-grid.svg
 - https://weswapx.com/ ; https://github.com/mmovasseghi/WeSwapX ; https://github.com/mmovasseghi/WeSwapX-Server (user-supplied; access/architecture not verified here)
+
+## Owner's enforced V2 revision — 2026-12-16
+The owner strongly rejected the previously deployed website as visually weak, too simple and insufficiently cinematic. A tunnel-like set-piece is explicitly disallowed. Every main visual should be bespoke and linked directly to the owner's MUSKOX identity; the musk ox is a true central subject, the horned M must preserve the exact supplied geometry, and moving environments, dramatic camera travel, meaningful animation and premium softness are non-negotiable. The open Arctic world of Igloo is a baseline, not a reference animation ceiling. Do not mistake the currently deployed stylized V2 for final approved art direction: its fidelity and animation intensity still need substantial iteration. Current source: `experience/v2` (3D plus Canvas2D fallback), deployed to the independent MUSKOX virtual host only.
