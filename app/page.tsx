@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ids, stories, type Language } from "../lib/story";
+import { directScroll } from "../components/directScroll";
 import Sound from "../components/Sound";
 import Guide, { Spark } from "../components/Guide";
 
@@ -33,34 +33,10 @@ export default function Page() {
     return () => media.removeEventListener("change",motion);
   },[]);
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const chapters = Array.from(document.querySelectorAll<HTMLElement>("main section"));
-    const portrait = document.querySelector<HTMLElement>(".portrait")!;
-    const glacier = document.querySelector<HTMLElement>(".glacier")!;
-    const update = () => {
-      const y = window.scrollY;
-      const current = Math.max(0,chapters.findLastIndex(s=>s.offsetTop <= y+1));
-      const chapter = chapters[current];
-      const progress = Math.min(6, current + Math.max(0,y-chapter.offsetTop)/chapter.offsetHeight);
-      const active = Math.round(progress);
-      setIndex(active);
-      const t = stage.current = reduced ? active : progress;
-      const fade = gpu && !reduced ? Math.min(1,Math.max(0,(t-.29)/.66)) : Number(active > 1);
-      portrait.style.opacity = String(1-fade);
-      portrait.style.transform = reduced ? "" : "scale("+(1+Math.min(1.9,t)*.28)+")";
-      glacier.style.transform = reduced ? "" : "scale("+(1.115+.1*Math.cos(t*1.65))+")";
-      chapters.forEach((s,i)=>{
-        const d = t-i;
-        const box = s.firstElementChild as HTMLElement;
-        box.style.opacity = reduced ? "1" : String(Math.max(.08,1-Math.pow(Math.abs(d)*1.65,3)));
-        box.style.transform = reduced ? "" : "translateY("+Math.max(-1,Math.min(1,d))*28+"svh)";
-      });
-    };
-    const trigger = ScrollTrigger.create({start:0,end:"max",onUpdate:update,onRefresh:update});
-    update();
+    const stop = directScroll(stage, reduced, setIndex);
     const intro = !reduced && window.scrollY < 10 ? gsap.from(".opening > *",{y:22,opacity:0,duration:1.05,stagger:.12,ease:"power3.out",clearProps:"all"}) : null;
-    return () => { trigger.kill(); intro?.revert(); };
-  },[reduced,gpu]);
+    return () => { stop(); intro?.revert(); };
+  },[reduced]);
   useEffect(()=>{
     if (panel) modal.current?.showModal();
     else modal.current?.close();
@@ -76,17 +52,23 @@ export default function Page() {
   const ask = fa?"از ماسک‌آکس بپرس":"Ask MUSKOX";
   return <div className={fa?"site fa":"site"} data-chapter={index}>
     <div className="world" aria-hidden>
-      <div className="glacier"/>
-      <img className="portrait" src="/muskox.webp" alt="" fetchPriority="high"/>
+      {["muskox","summit","glacier","aurora","engine","vault","horizon"].map((name,i)=>
+        name==="engine" ? <div key={name} className="plate engine"/> :
+        <img key={name} className={"plate "+(i===0?"portrait":name)} src={"/"+(i===6?"aurora":name)+".webp"} alt=""
+          fetchPriority={i===0?"high":i===1?"auto":"low"}/> )}
       <div className="shade"/>
-      {gpu && !reduced ? <World stage={stage} onFailure={()=>setGpu(false)}/> : <div className="lite"><img src="/mark.webp" alt=""/></div>}
+      {gpu && !reduced ? <World stage={stage} onFailure={()=>setGpu(false)}/> : <div className="lite">
+        {[2,6].includes(index) && <img src="/mark.webp" alt=""/>}
+        {index>=3 && index<=5 && <img className="still" src={"/"+["ascent","exchange","stones"][index-3]+".webp"} alt=""/>}
+      </div>}
+      <div className="exposure"/>
     </div>
     <header>
       <button className="brand" onClick={()=>jump(0)} aria-label="MUSKOX">
         <img alt="" src="/mark.webp" width="64" height="35"/> MUSKOX
       </button>
       <div className="controls">
-        <Sound fa={fa}/>
+        <Sound fa={fa} stage={stage}/>
         <button className="language" onClick={()=>setLang(fa?"en":"fa")} aria-label={fa?"Switch to English":"تغییر زبان به فارسی"}>
           <span aria-current={!fa}>EN</span><i>/</i><span aria-current={fa}>FA</span>
         </button>

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 // A quiet band of wind over a chord. No audio starts before the first click.
 function tundra() {
@@ -30,13 +30,36 @@ function tundra() {
     tone.connect(level).connect(gain);
     tone.start();
   }
-  return { ctx, gain };
+  const sweep=ctx.createBiquadFilter(), swell=ctx.createGain(), pan=ctx.createStereoPanner();
+  sweep.type="bandpass";
+  sweep.Q.value=1.2;
+  swell.gain.value=0;
+  air.connect(sweep).connect(pan).connect(swell).connect(gain);
+  return { ctx, gain, pan, sweep, swell };
 }
 
-export default function Sound({ fa }: { fa: boolean }) {
+export default function Sound({ fa, stage }: { fa: boolean, stage:RefObject<number> }) {
   const audio = useRef<ReturnType<typeof tundra> | null>(null);
   const [on, setOn] = useState(false);
   useEffect(() => () => { void audio.current?.ctx.close(); }, []);
+  useEffect(()=>{
+    const sound=audio.current;
+    if(!on||!sound)return;
+    let frame=0, last=stage.current;
+    function mix(){
+      const {ctx,pan,sweep,swell}=sound!;
+      const p=stage.current;
+      const speed=Math.min(1,Math.abs(p-last)*80);
+      const envelope=Math.sin(p*Math.PI)**4*speed;
+      sweep.frequency.setTargetAtTime(220+envelope*1520,ctx.currentTime,.064);
+      swell.gain.setTargetAtTime(envelope*.68,ctx.currentTime,.098);
+      pan.pan.setTargetAtTime(.76*Math.sin(p*Math.PI*2),ctx.currentTime,.083);
+      last=p;
+      frame=requestAnimationFrame(mix);
+    }
+    mix();
+    return ()=>{cancelAnimationFrame(frame);sound.swell.gain.setTargetAtTime(0,sound.ctx.currentTime,.1);};
+  },[on,stage]);
   function toggle() {
     const { ctx, gain } = audio.current ??= tundra();
     void ctx.resume();
