@@ -32,3 +32,36 @@ Source directory: https://github.com/mmovasseghi/MUSKOX/tree/main/experience/v2 
 - Runtime `vendor/three.module.js` SHA-256 `104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341`; `vendor/three.core.js` SHA-256 `613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578`. Not committed; regenerate from pinned upstream with `setup-vendor.sh`.
 - Live HTML SHA-256 `e1d2568700cdac4edb874c8da67f5a4f83b18f906841005f63f97683928e7dd6`.
 All SHA-256 values checked on local build or server before/after transfer. No certificates, keys, financial data or private recovery archive included.
+
+## Arctic V3 — 2026-12-16
+
+The new source is on branch [redesign/arctic-v3](https://github.com/mmovasseghi/MUSKOX/tree/redesign/arctic-v3). All V3 app code, bilingual text, shaders, synthesized sound and configuration were authored for this project. The two first-party ImageGen scenes are `public/muskox.webp` and `public/glacier.webp`. See [the prompts](V3-ART.md). The owner artwork in `public/mark.webp` is a byte-identical copy of the V2 transparent emblem. The 3D mesh uses the existing V2 contour file. The supplied résumé, transcript and certificate originals are excluded. The public issuer URLs were already present in V2. Fontsource serves Anton, Manrope and Vazirmatn locally under OFL. Third-party runtime versions and integrity hashes are locked by npm.
+
+SHA-256 of Git blobs used in the V3 release and its documentation, excluding the continuously appended logs.
+
+```text
+b29a889a9ae86c5ef03d19dd65d83a1acc798ba25326edda4d224b42bc98f57e  .env.example
+e16f2e04b2e47f89bd116bfac6f66ee41d1e9e7dfe596afd616ab9b23f73751a  .gitignore
+e5796895f65530975c0dc14fb08cc0538de6cb29310a3470edf2aec6ea4b7971  .vercelignore
+eaaeb3cbeeb4b3814cf15cb3fd3d0fc4e8cc2011ed2d706cb034811a11dd0a11  README.md
+d4901c1b9386c05221f6754a407f64f9ec2c1874aff7d915c666a7f8d89967c1  app/api/guide/route.ts
+b61594f1cccf027808c8888eba8fc6657e4974ff2ca52dccab5c23a9c0b122c0  app/globals.css
+c723db003b5f605bab7542b1b2b3c6150d5debb33f1c6ef48060818702fcda0b  app/layout.tsx
+ac69cfb6cdfe93c76abbf8fae0ecc3c8ba55de96f03a1ae6389a41899fccf806  app/page.tsx
+42661d01a339603f3e954f0824bcb94930ff040cbdfcf68d275326228719d92a  components/Guide.tsx
+4742f73502f3f58041c665ffb8820a42d8aabe6a7b5a48392118b49177ca2ff6  components/Sound.tsx
+3456f156e7e9743b1cad243e2748bc7eee48bb0f2e3837cd70c5954f7abe883c  components/World.tsx
+9c0eeacc05c7f85369d6ef723b88cd8afd84713252d943f76799ea3845983dbd  components/sculpture.ts
+9e1bd129d038884c462bdab18d101a1dbfcb006cacede9997f1d308501cb026c  docs/continuity/PROJECT-BRIEF.md
+3a38edfe6c6020c88ca67deae39bee9da64ef7de0e4805a8fd33b2483ebac80b  docs/continuity/START-HERE.md
+9e26c111b975bec89ebb77033dd7fe0afeec66fe0f4b49e6fedee20e21f6627b  docs/continuity/V3-ART.md
+e3c2e81b6631e3119968bff240d2009c85f283591e24cd783c9670eafe123c59  lib/story.ts
+851be9600ad644a3ebd97fcfed69306f04d639ad4a78e7219485dcb60ca8107f  next.config.ts
+0e6ba34aacdbbebff8de7be75f6956aeae3a185f7361b9ed3095b86c28ce2c5c  package-lock.json
+ee998177f5c2c8f179dde00e87550d3f4eb2731c9d8ad210073fb31a9ee93cdc  package.json
+095b361ca08478f135589368b57855dfacf49d4a6edfeff94c65f2d10e4f0808  public/glacier.webp
+93f88df417c4e55f43977e002fa98e625d5f576742b15bf565fd7dcd42eaaa43  public/mark.webp
+ca22952848ebf2e519768a9bc3b2cccba41339c02732aa228d78667a5991ab9d  public/muskox.webp
+17681ff85cf0fcf2b55079300650ea4b0ec4fef59dfc2ec1b962b5d8ebed77fb  tsconfig.json
+bb37234782d242bfaf92f4ef597d6352e5ae325e7fc5bc9580703bf4085c6596  vercel.json
+```

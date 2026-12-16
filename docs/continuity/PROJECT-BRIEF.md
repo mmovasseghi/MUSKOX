@@ -7,6 +7,9 @@
 - Scroll-driven camera, complex scene transitions, high quality 3D models, continuous environment motion, soft UI, smooth buttons/menu/scroll/touch, no stiff cards, no forced long loading. Desktop/mobile responsive, adaptive GPU quality, reduced-motion and accessible fallback. No copying reference source or branding.
 - User corrected assistant: do not generate images/posters instead of implementing the site. Think before action; deliver working website. Existing concept images are references, not approved final design.
 - Protect WeSwapX absolutely. Independent static-first architecture; GitHub-first deployment. Do not use the old storefront host after user switched to current SentinelX host.
+## V3 request — 2026-12-16
+Sina requested a complete visual rethink with Next.js, React Three Fiber, Drei, GSAP, Vercel AI SDK and Vercel. The follow-up supplied additional context, art, certificates and a résumé, with a renewed emphasis on an unconventional, cinematic result. The selected implementation uses the original horned crest and a GPU point sculpture. Independent preview hosting was left to the implementer's discretion. No owner approval of final visual quality or change of production domain has been recorded.
+
 ## Proposed creative structure (not final approval)
 01 Arrival in snow/fog, silhouette; 02 The Beast (living musk ox: natural movement, breath, fur, gaze); 03 Logo Morph (horns into original M); 04 The Journey (learning, teaching, professional progression); 05 WeSwapX (abstract complex digital system, no sensitive details or fabricated achievements); 06 The Vault (AI credentials with verification options); 07 Finale (identity and Weket collaboration). Human side and ambitions optional, integrate into story instead of resume cards. Possible transitions: orbit, dolly, parallax, pass-through, ice transformation, controlled bursts and inertia. Optional sound off by default.
 ## Proposed engineering targets

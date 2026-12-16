@@ -2,6 +2,10 @@
 
 Last checkpoint: 2026-12-16. This is a durable, sanitized reconstruction of the available conversation, not a complete verbatim export of ChatGPT. Some earlier turns were unavailable in the current context. Do not fill gaps with invented facts.
 
+## Redesign branch — 2026-12-16
+
+On `redesign/arctic-v3`, start with the Next.js app in [app/page.tsx](../../app/page.tsx) and the current README. V3 runs as an independent Vercel preview. The V2 deployment pointer below describes the original domain. No cutover took place.
+
 ## Read order
 - [AGENTS.md](../../AGENTS.md): mandatory workflow and recording policy.
 - [PROJECT-BRIEF.md](PROJECT-BRIEF.md): identity, design direction and requirements.
