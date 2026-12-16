@@ -1,0 +1,27 @@
+# Staged only. Activate after a valid origin certificate is installed and exchange health is verified.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name muskox.movasseghistore.com;
+    root /var/www/muskox/public;
+    location ^~ /.well-known/acme-challenge/ { root /var/www/muskox/acme; try_files $uri =404; }
+    location / { return 301 https://$host$request_uri; }
+}
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name muskox.movasseghistore.com;
+    ssl_certificate /etc/letsencrypt/live/muskox.movasseghistore.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/muskox.movasseghistore.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    root /var/www/muskox/public;
+    index index.html;
+    server_tokens off;
+    access_log /var/log/nginx/muskox.access.log;
+    error_log /var/log/nginx/muskox.error.log;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header X-Frame-Options DENY always;
+    location / { try_files $uri $uri/ =404; }
+    location ~ /\. { deny all; }
+}
