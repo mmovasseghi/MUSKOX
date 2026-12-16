@@ -36,3 +36,6 @@ User created https://github.com/mmovasseghi/MUSKOX and requested GitHub update t
 
 ## 008 — Durable continuity
 User requested each prompt, answer, file, image, link and decision be appended to GitHub so a new conversation can resume without starting over. Created project continuity protocol, structured brief/history/state/assets and an independent authenticated SentinelX checkpoint sxc_E01WZ3F7. Public repository cannot safely contain raw private history. Full verbatim export not accessible through current tools; private originals are collected separately. Future assistants must read AGENTS.md and follow append-only logging per turn. User can recover via START-HERE.md.
+
+### 008 — verified result
+Created six continuity files in GitHub main (initial commit f0e5162c3aef4348621c15ad3130abe92c123271) and verified tree; saved/resumed SentinelX context sxc_E01WZ3F7 revision 1. Created private ZIP with 18 available source files and integrity manifest, saved it to ChatGPT Library as MUSKOX-private-recovery-2026-12-16.zip. Public docs are sanitized and earlier unavailable chat turns cannot be recovered verbatim. Private originals not published; full private Git archive requires a separate private repository and access. No server or exchange configuration changed. Future logging is a per-turn workflow, not an automatic background capture.
