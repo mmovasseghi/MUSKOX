@@ -26,7 +26,8 @@ export async function POST(request: Request) {
   if (!question || question.length > 300) return new Response(null, {status: 400});
   const lang: Language = input.lang === "fa" ? "fa" : "en";
   const model = process.env.MUSKOX_MODEL;
-  if (model && (process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN)) {
+  // Vercel may supply OIDC through the request context instead of process.env.
+  if (model && (process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || process.env.VERCEL)) {
     try {
       const { text } = await generateText({
         model, maxOutputTokens: 800, maxRetries: 0,

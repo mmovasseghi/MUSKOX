@@ -75,7 +75,9 @@ export function field(count:number) {
     put(3,Math.sin(turn)*(1.15+k*.4),u*4-2+.45*Math.sin(turn+v*.9),Math.cos(turn)*(1.25+v*.45));
     const theta=tau*Math.floor(12*v)/12;
     const s=1.88+.05*Math.sin(6*a+theta)+.045*k;
-    put(4,s*Math.cos(a)*Math.sin(theta),s*Math.sin(a),s*Math.cos(a)*Math.cos(theta));
+    const tilt=Math.sin(theta*2.5)*1.2;
+    const ox=s*Math.cos(a)*Math.sin(theta), oy=s*Math.sin(a);
+    put(4,ox*Math.cos(tilt)-oy*Math.sin(tilt),ox*Math.sin(tilt)+oy*Math.cos(tilt),s*Math.cos(a)*Math.cos(theta));
     const b=Math.floor(k*6)*tau/6;
     const radius=.85*Math.min(1,(1-Math.abs(2*u-1))*2);
     put(5,side*1.02+radius*(Math.sin(b)*v+Math.sin(b+tau/6)*(1-v)),(2*u-1)*1.75+side*.32,

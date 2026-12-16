@@ -13,19 +13,34 @@ class Guard extends Component<{children:ReactNode,fail:()=>void},{error:boolean}
   render(){return this.state.error?null:this.props.children;}
 }
 
-function Flurry({mobile}:{mobile:boolean}) {
+function Flurry({mobile,stage}:{mobile:boolean,stage:RefObject<number>}) {
   const snow=useMemo(()=>{
     const count=mobile?420:1170;
     const attrs=Float32Array.from({length:count*3},()=>Math.random());
     return new THREE.BufferGeometry().setAttribute("position",new THREE.BufferAttribute(attrs,3));
   },[mobile]);
   const material=useRef<THREE.ShaderMaterial>(null!);
-  const uniforms=useMemo(()=>({t:{value:0},px:{value:1}}),[]);
-  useFrame(({clock,gl})=>{material.current.uniforms.t.value=clock.elapsedTime;material.current.uniforms.px.value=gl.getPixelRatio();});
+  const uniforms=useMemo(()=>({t:{value:0},px:{value:1},arrival:{value:1},muzzle:{value:new THREE.Vector2()},span:{value:1}}),[]);
+  useFrame(({clock,gl,size})=>{
+    const shader=material.current.uniforms;
+    shader.t.value=clock.elapsedTime;
+    shader.px.value=gl.getPixelRatio();
+    shader.arrival.value=1-THREE.MathUtils.smoothstep(stage.current,0,.42);
+    // Project the nose through the same object-fit crop as the photographic plate.
+    const frameH=size.height*(mobile?.69:1);
+    const h=Math.max(frameH,size.width*941/1672), w=h*1672/941;
+    const align=mobile?.76:size.width/size.height<=1.4?.37:.4;
+    const x=(size.width-w)*align+w*.636;
+    const y=(frameH-h)*(mobile?.42:.46)+h*.656;
+    shader.muzzle.value.set(x/size.width,1-y/size.height);
+    shader.span.value=Math.min(size.width,size.height)*gl.getPixelRatio();
+  });
   return <points geometry={snow} frustumCulled={false}>
     <shaderMaterial ref={material} transparent depthWrite={false} depthTest={false} uniforms={uniforms}
       vertexShader={`
-        uniform float t, px;
+        uniform float t, px, arrival, span;
+        uniform vec2 muzzle;
+        varying float fog;
         varying float strength;
         void main(){
           float depth=pow(position.z,4.);
@@ -35,12 +50,26 @@ function Flurry({mobile}:{mobile:boolean}) {
           gl_Position=vec4((fract(position.xy+drift)-.5)*2.1,0.,1.);
           gl_PointSize=px*(1.3+11.*depth);
           strength=(.23+.28*depth)*(.7+.3*sin(t+position.x*500.));
+          fog=0.;
+          // Individual translucent puffs disperse downwind on each breath.
+          if(gl_VertexID<72) {
+            fog=1.;
+            float age=fract(t*.236+position.x*.27);
+            float side=mod(float(gl_VertexID),2.)*2.-1.;
+            vec2 turbulence=vec2(sin(t*2.+position.z*140.),cos(t*1.6+position.y*50.));
+            vec2 pos=muzzle+vec2(side*.034,-.012);
+            pos+=vec2(-.18*age,-.17*age+.205*age*age)+turbulence*age*.047;
+            gl_Position=vec4(pos*2.-1.,0.,1.);
+            gl_PointSize=span*(.026+.26*age)*(.7+.5*position.z);
+            strength=arrival*.036*smoothstep(.0,.18,age)*(1.-smoothstep(.2,.76,age));
+          }
         }`}
       fragmentShader={`
-        varying float strength;
+        varying float fog, strength;
         void main(){
           vec2 p=gl_PointCoord-.5;
           float d=length(vec2((p.x+p.y)*2.,(p.x-p.y)*.83));
+          d=mix(d,length(p),fog);
           gl_FragColor=vec4(.8,.92,1.,strength*(1.-smoothstep(.01,.56,d)));
         }`}/>
   </points>;
@@ -109,7 +138,7 @@ function Scene({stage,onFailure}: Props) {
         </points>
       </Float>
     </group>
-    <Flurry mobile={mobile}/>
+    <Flurry mobile={mobile} stage={stage}/>
   </>;
 }
 
