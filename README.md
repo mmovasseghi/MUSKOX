@@ -1,0 +1,14 @@
+# MUSKOX
+
+BUILD · CREATE · GROW
+
+Independent cinematic personal website for Mohammad Sina Movasseghi Nezhad. The current version is an interactive prototype, not the final production art direction.
+
+## Run
+Open `index.html` in a modern browser, or serve it with a static HTTP server. No dependencies or build process required. WebGL is used when supported, with a Canvas fallback and reduced-motion handling.
+
+## Deployment boundary
+Deploy only this repository's static files in a dedicated document root and exact-name virtual host. Do not modify exchange application code, data, services, existing virtual hosts or certificates. Validate the shared web server configuration and existing health endpoints before and after a graceful reload. No builds, persistent workers or databases on the exchange host. Do not expose Git metadata, credentials or private infrastructure information.
+
+## Roadmap
+Dedicated 3D musk ox and horned-M model, cinematic camera choreography, responsive interaction, accessibility and measured performance. Credential images are user-supplied; independent verification is pending.
