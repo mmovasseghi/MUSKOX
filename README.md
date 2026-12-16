@@ -12,3 +12,6 @@ Deploy only this repository's static files in a dedicated document root and exac
 
 ## Roadmap
 Dedicated 3D musk ox and horned-M model, cinematic camera choreography, responsive interaction, accessibility and measured performance. Credential images are user-supplied; independent verification is pending.
+
+## Project continuity
+For a new development conversation, start with [AGENTS.md](AGENTS.md) and [project recovery guide](docs/continuity/START-HERE.md). The public repository contains sanitized project decisions and state, not private conversation exports or credentials.
