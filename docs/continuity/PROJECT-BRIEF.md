@@ -25,3 +25,7 @@ Sina requested a complete visual rethink with Next.js, React Three Fiber, Drei, 
 
 ## Owner's enforced V2 revision — 2026-12-16
 The owner strongly rejected the previously deployed website as visually weak, too simple and insufficiently cinematic. A tunnel-like set-piece is explicitly disallowed. Every main visual should be bespoke and linked directly to the owner's MUSKOX identity; the musk ox is a true central subject, the horned M must preserve the exact supplied geometry, and moving environments, dramatic camera travel, meaningful animation and premium softness are non-negotiable. The open Arctic world of Igloo is a baseline, not a reference animation ceiling. Do not mistake the currently deployed stylized V2 for final approved art direction: its fidelity and animation intensity still need substantial iteration. Current source: `experience/v2` (3D plus Canvas2D fallback), deployed to the independent MUSKOX virtual host only.
+
+## V4 motion direction — 2026-12-17
+
+Sina rejected the V3 point portrait, stepped crest, helix, wire globe and two point prisms in five screenshots. He wants much stronger cinematic motion both inside these scenes and across scroll boundaries. Retain the exact original mark and the bilingual site. The sunrise, cloud staircase, mechanical exchange and crystal cavern are implementation choices for review. Owner approval is pending.

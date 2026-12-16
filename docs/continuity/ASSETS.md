@@ -65,3 +65,31 @@ ca22952848ebf2e519768a9bc3b2cccba41339c02732aa228d78667a5991ab9d  public/muskox.
 17681ff85cf0fcf2b55079300650ea4b0ec4fef59dfc2ec1b962b5d8ebed77fb  tsconfig.json
 bb37234782d242bfaf92f4ef597d6352e5ae325e7fc5bc9580703bf4085c6596  vercel.json
 ```
+
+## V4 motion preview · 2026-12-17 Tehran
+
+Code and artwork for f834929 and accompanying continuity files, SHA-256 of Git blobs. The new scenes and shaders were authored for MUSKOX. [Generation prompts and capture provenance](V4-ART.md) cover the three ImageGen plates and three static browser renders. Unchanged V3 plates and original logo retain their hashes above.
+
+```text
+0703e685c051f3f5b239c0e9b4bbcbbd8d4be159a818611622a82c42e117a22e  README.md
+59c426a06d23af534afca596d1c59a2de558393fbcaff30fdf152d35a5b32714  app/globals.css
+638ab145d52fce975b7b063950229f006fbdb01488bb328e826fcf5b6093314a  app/page.tsx
+d8e16c99bf3975d4bc1291e769a18060b7f825b5946951fd26ff30e362428e79  components/Artifacts.tsx
+736a204b96de3d9414a9525cb3f6b768c120d1bfa4d1d19dc6e41c63d7be39e5  components/Drift.tsx
+45965d1fe339d50ceb9efe852001852d19466a6f9ce27ffc6666ce651897b58d  components/Sound.tsx
+febf48d2d94b8ff82c161db24bb5d2c09779f728fd94afc70a9a436399e4f2e7  components/Weather.tsx
+fcce9521ecaf04f596d18b03ea0b7298d4d302fc7d714b47529b9ef11b22bbf4  components/World.tsx
+e5d865a391a0bec34ed833cab26b8ec0a33db61a9529adee5c80bf0eb6417a36  components/directScroll.ts
+7cb55a90d95c3e8bbe73cb498982a715f803389b0b140980c97b542a79919644  components/sculpture.ts
+72a19b5d61f0117ba56d948017ea517de7b4d7581db5d18e468dd99883af4ed5  docs/continuity/HISTORY.md
+09783c62fa735ea80e22b5d6a7b87fc405e1002860532be969583ace6123592c  docs/continuity/PROJECT-BRIEF.md
+2374d71fa80ac3fa34ecab1a6ba7a72ee2895dc9b94046929c9f38f9fa245ba3  docs/continuity/START-HERE.md
+b238b95a3c218c5fce3086d1a0a68821f962aa20de87522e6f7c7ed4667f3a48  docs/continuity/STATE.md
+954a46d505ecbcdc782723e9ba6a3d6565b243be97b4ea627faf225c584e27a4  docs/continuity/V4-ART.md
+53a2bd9ec1fb19ffcaad40ad42500df1b4110c526efe3a33bcac3e621a6ececd  public/ascent.webp
+78beff6f5afee811cd45a042e03b6579b87a34332aa9131532f9478007b9fa27  public/aurora.webp
+ca87c3416fffb14d43c4382813e7aeeba0a68a9ec02b1aade44eb513d579a99a  public/exchange.webp
+bae6e1548bfd99109ec08e9c5d7136a58775a475cf0e1bc820ef9fc5fbcf1097  public/stones.webp
+d915b9059c44eb55a60f481ae8aa1cd26dfce13b9155f022cf44dff331f77758  public/summit.webp
+a907ca2399f2458c817579a8cccdb90cb8b9be7506ed176b00f06e477ce6116c  public/vault.webp
+```

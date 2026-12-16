@@ -1,10 +1,10 @@
 # MUSKOX — start here
 
-Last checkpoint: 2026-12-16. This is a durable, sanitized reconstruction of the available conversation, not a complete verbatim export of ChatGPT. Some earlier turns were unavailable in the current context. Do not fill gaps with invented facts.
+Last checkpoint: 2026-12-17. This is a durable, sanitized reconstruction of the available conversation, not a complete verbatim export of ChatGPT. Some earlier turns were unavailable in the current context. Do not fill gaps with invented facts.
 
-## Redesign branch — 2026-12-16
+## Redesign branch — 2026-12-17
 
-On `redesign/arctic-v3`, start with the Next.js app in [app/page.tsx](../../app/page.tsx) and the current README. V3 runs as an independent Vercel preview. The V2 deployment pointer below describes the original domain. No cutover took place.
+On `redesign/arctic-v3`, start with the Next.js app in [app/page.tsx](../../app/page.tsx) and the current README. V4 succeeds the V3 preview. Check STATE.md for the latest verification. The V2 deployment pointer below describes the original domain. No cutover took place.
 
 ## Read order
 - [AGENTS.md](../../AGENTS.md): mandatory workflow and recording policy.
