@@ -45,17 +45,20 @@ header button,footer button{pointer-events:auto;min-height:44px}
 .language span[aria-current=false]{color:#b6c7d6}
 .language:hover span{color:var(--ice)}
 .sound{gap:.85rem}
+.sound[data-state=ready] .wave:before{content:"";border:5px solid transparent;border-left:8px solid var(--ice)}
+.sound[data-state=ready] .wave i{opacity:.64;transform:scaleY(.62)}
+.sound[data-state=off] .wave{opacity:.62}
 .wave{gap:2.6px;height:22px}
 .wave i{width:1.6px;background:currentColor;border-radius:2px}
-.sound[aria-pressed=true] .wave i{animation:music .6s ease-in-out infinite alternate;color:var(--ice)}
+.sound[aria-pressed=true] .wave i{animation:music .375s ease-in-out infinite alternate;color:var(--ice)}
 @keyframes music{to{transform:scaleY(.28)}}
 .menu{gap:17px}
 .menu i{width:34px;display:grid;gap:7px}
 .menu i:before,.menu i:after{content:"";height:1.5px;background:currentColor;transition:transform .4s}
 .menu:hover i:before{transform:translateX(-4px)}
 .menu:hover i:after{transform:translateX(4px)}
-main{position:relative;z-index:1}
-section{min-height:100vh;min-height:100svh;scroll-snap-align:start;display:flex;align-items:center;outline:none;padding:16svh 8.1vw;pointer-events:none}
+main{position:relative;z-index:1;overflow-x:clip}
+section{min-height:100vh;min-height:100dvh;scroll-snap-align:start;display:flex;align-items:center;outline:none;padding:16svh 8.1vw;pointer-events:none}
 .opening,.chapter{will-change:opacity,transform;pointer-events:auto}
 .chapter h2{filter:drop-shadow(0 4px 20px #00132355)}
 .chapter p,.chapter small{text-shadow:0 1px 6px #001327}
@@ -140,7 +143,19 @@ div.guide{padding:36px 28px 25px}
  .shade{background:linear-gradient(180deg,#000b1aaa,transparent 24%,transparent 42%,#03132488 58%,#020f20 80%)}
  .site:not([data-chapter="0"]) .shade:before{background:linear-gradient(0deg,#020f20 15%,transparent 83%)}
  section{padding:12svh var(--pad) 18svh;align-items:flex-end;justify-content:center}
- .chapter{width:93%;padding-bottom:0}
+ .chapter{width:97%;padding-bottom:0}
+ .chapter .years{white-space:normal;font-size:clamp(.69rem,3.3vw,.88rem);letter-spacing:.1em;word-spacing:.2em}
+ .fa .chapter .years{letter-spacing:0;font-size:.91rem}
+ .controls button,.scroll{min-width:44px}
+ .chapter .links{gap:0 1rem}
+ .chapter .links a{font-size:clamp(.74rem,3.3vw,.92rem);padding-block:.55rem;margin-top:.35rem}
+ .chapter h2{margin:.12em 0}
+ .chapter a{position:relative}
+ .chapter a:after{content:"";position:absolute;inset:-7px -2px}
+ @supports (padding:env(safe-area-inset-top)){
+   header{top:max(2.6svh,env(safe-area-inset-top))}
+   footer{bottom:max(2.5svh,env(safe-area-inset-bottom))}
+ }
  .chapter h2{font-size:clamp(2.7rem,10vw,6rem)}
  .chapter p{font-size:1rem;line-height:1.55}
  .chapter a,.years{margin-top:1rem;font-size:.88rem}
@@ -176,7 +191,19 @@ div.guide{padding:36px 28px 25px}
  .chapter small{font-size:.72rem}
  .chapter a,.years{margin-top:.57rem}
 }
-@media(max-width:380px){.brand{font-size:0}.scroll{display:none}.chapter p{font-size:.94rem}.chapter a{font-size:.78rem}}
+@media(max-width:380px){.brand{font-size:0}.progress i{width:7vw}.scroll{padding:0 10px}.chapter p{font-size:.94rem}.chapter a{font-size:.78rem}}
+@media(max-height:650px) and (orientation:portrait){
+ .chapter .links a{font-size:.71rem;padding-block:.27rem}
+ .chapter .links{gap:0 .68rem}
+ .chapter p{font-size:.86rem;line-height:1.4}
+ .chapter small{margin-top:.45rem;font-size:.68rem}
+ .fa .chapter h2{font-size:1.8rem}
+ .controls button{min-width:40px}
+ .progress{font-size:.73rem;gap:7px}
+ .ask svg{display:none}
+ .scroll{left:46%}
+ .ask{padding-inline:.62rem}
+}
 @media(max-height:560px) and (orientation:landscape){
  :root{--rim:2vh}
  .chapter{width:48vw}

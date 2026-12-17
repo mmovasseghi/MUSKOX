@@ -3,9 +3,13 @@ import { Component, useEffect, useMemo, useRef, type ReactNode, type RefObject }
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
-import { Signature, Ascent, Exchange, Vault } from "./Artifacts";
+import { Signature, Exchange } from "./Artifacts";
+import { Ascent } from "./Ascent";
+import { Vault } from "./Vault";
 import { Weather } from "./Weather";
 import { Instinct } from "./Instinct";
+import { Starlight } from "./Starlight";
+import { beat as audioBeat } from "./score";
 import { Drift } from "./Drift";
 
 type Props = {stage: RefObject<number>, onFailure:()=>void};
@@ -24,9 +28,9 @@ function Flurry({mobile,stage}:{mobile:boolean,stage:RefObject<number>}) {
   },[mobile]);
   const material=useRef<THREE.ShaderMaterial>(null!);
   const uniforms=useMemo(()=>({t:{value:0},px:{value:1},arrival:{value:1},rush:{value:0},muzzle:{value:new THREE.Vector2()},span:{value:1}}),[]);
-  useFrame(({clock,gl,size})=>{
+  useFrame(({gl,size})=>{
     const shader=material.current.uniforms;
-    shader.t.value=clock.elapsedTime;
+    shader.t.value=audioBeat()*.75;
     shader.px.value=gl.getPixelRatio();
     const s=stage.current;
     shader.rush.value=Math.sin(Math.PI*s)**4;
@@ -49,16 +53,18 @@ function Flurry({mobile,stage}:{mobile:boolean,stage:RefObject<number>}) {
         void main(){
           float depth=pow(position.z,4.);
           float speed=.022+.1*depth;
+          float blow=pow(.5+.5*cos(t*1.0472),5.)*arrival;
           vec2 drift=vec2(-1.4,-.96)*t*speed;
+          drift+=vec2(-.28,.11)*depth*blow;
           drift.x+=.014*sin(t*1.1+position.y*50.);
           gl_Position=vec4((fract(position.xy+drift)-.5)*2.1,0.,1.);
           gl_PointSize=px*(1.3+11.*depth)*(1.+rush*1.8);
-          strength=(.21+.29*depth+rush*.38)*(.7+.3*sin(t+position.x*500.));
+          strength=(.21+.29*depth+rush*.38+blow*.23)*(.7+.3*sin(t+position.x*500.));
           fog=0.;
           // Individual translucent puffs disperse downwind on each breath.
           if(gl_VertexID<72) {
             fog=1.;
-            float age=fract(t*.236+position.x*.27);
+            float age=fract(t/6.+position.x*.27);
             float side=mod(float(gl_VertexID),2.)*2.-1.;
             vec2 turbulence=vec2(sin(t*2.+position.z*140.),cos(t*1.6+position.y*50.));
             vec2 pos=muzzle+vec2(side*.034,-.012);
@@ -101,8 +107,8 @@ function Scene({stage,onFailure}: Props) {
       stats.elapsed+=dt;
       if(stats.elapsed>3){
         const dpr=gl.getPixelRatio();
-        if(stats.samples/stats.elapsed<33 && dpr>1.01){
-          setDpr(Math.max(1,dpr-.25));
+        if(stats.samples/stats.elapsed<33 && dpr>(mobile?1.26:1.01)){
+          setDpr(Math.max(mobile?1.25:1,dpr-.25));
         }
         stats.samples=stats.elapsed=0;
       }
@@ -110,12 +116,14 @@ function Scene({stage,onFailure}: Props) {
     const s=stage.current, t=clock.elapsedTime, i=Math.round(s), d=s-i;
     const beat=Math.sin(Math.PI*s)**4;
     const h=6.142,w=h*size.width/size.height;
-    const x=mobile?0:w*.207, y=mobile?h*.207:0;
-    const scale=mobile?Math.min(w*.145,h*.066):Math.min(w*.073,h*.13);
+    const x=mobile?0:w*.207, y=mobile?h*(i===5?.222:i===3?.176:.204):0;
+    const scale=mobile?Math.min(w*.153,h*(i===5?.064:.069)):Math.min(w*.073,h*.13);
     const angle=[.76,-.34,.65,-1.46,1.26,-.59,0][Math.floor(s)];
+    const orbit=Math.sin((s%1)*Math.PI*2)*beat;
+    const bank=[.09,-.16,.35,-.23,.34,-.18,0][Math.floor(s)];
     tilt.lerp(aim.current,1-Math.exp(-dt*4));
-    camera.position.set(beat*(x+1.25*Math.cos(angle)),beat*(y+1.38*Math.sin(angle)),8-beat*4.65);
-    camera.rotation.z=beat*Math.cos(angle)*.24;
+    camera.position.set(beat*(x+1.25*Math.cos(angle)),beat*(y+1.38*Math.sin(angle)),8-beat*4.4);
+    camera.rotation.z=beat*bank+orbit*.14;
     const group=rig.current;
     group.position.set(x,y+scale*.064*Math.sin(t*1.26),0);
     group.scale.setScalar(scale);
@@ -126,7 +134,7 @@ function Scene({stage,onFailure}: Props) {
       if(!obj.visible) return;
       const inFrame=1-THREE.MathUtils.smoothstep(Math.abs(d),.33,.5);
       const enter=Math.max(0,-d*2),exit=Math.max(0,d*2);
-      obj.scale.setScalar(inFrame*(1-.46*enter+.58*exit)*(i===6?.77:1));
+      obj.scale.setScalar(inFrame*(1-.46*enter+.58*exit)*(i===6?.81:1));
       obj.rotation.set(.085*Math.sin(t*.84)+d*d*(i===3?-1:1),
         Math.sin(t*.63)*.13+d*Math.abs(d)*[0,0,-2.5,1.75,6.4,-3,2.5][i],
         d*d*(i===4?2:-.61));
@@ -153,13 +161,15 @@ function Scene({stage,onFailure}: Props) {
     <Instinct stage={stage} tilt={tilt} mobile={mobile}/>
     <Drift stage={stage} mobile={mobile}/>
     <Weather stage={stage}/>
+    <Starlight stage={stage} mobile={mobile}/>
     <Flurry mobile={mobile} stage={stage}/>
   </>;
 }
 
 export default function World(props:Props){
+  const touch=useMemo(()=>navigator.maxTouchPoints>0,[]);
   return <Guard fail={props.onFailure}>
-    <Canvas camera={{position:[0,0,8],fov:42}} dpr={[1,1.55]} gl={{alpha:true,antialias:true,powerPreference:"high-performance"}}>
+    <Canvas camera={{position:[0,0,8],fov:42}} dpr={touch?[1.25,1.75]:[1,1.55]} gl={{alpha:true,antialias:!touch,powerPreference:"high-performance"}}>
       <Scene {...props}/>
     </Canvas>
   </Guard>;

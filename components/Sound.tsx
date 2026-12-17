@@ -1,73 +1,49 @@
 "use client";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { soundtrack } from "./score";
 
-// A quiet band of wind over a chord. No audio starts before the first click.
-function tundra() {
-  const ctx = new AudioContext();
-  const gain = ctx.createGain();
-  gain.gain.value = 0;
-  gain.connect(ctx.destination);
-  const air = ctx.createBufferSource();
-  air.buffer = ctx.createBuffer(1, ctx.sampleRate * 6, ctx.sampleRate);
-  const samples = air.buffer.getChannelData(0);
-  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
-  air.loop = true;
-  const filter = ctx.createBiquadFilter();
-  filter.type = "bandpass";
-  filter.frequency.value = 380;
-  filter.Q.value = 0.7;
-  const gust = ctx.createOscillator(), amount = ctx.createGain();
-  gust.frequency.value = 0.095;
-  amount.gain.value = 220;
-  gust.connect(amount).connect(filter.frequency);
-  gust.start();
-  air.connect(filter).connect(gain);
-  air.start();
-  for (const frequency of [82.41, 123.47, 164.95, 246.94]) {
-    const tone = ctx.createOscillator(), level = ctx.createGain();
-    tone.frequency.value = frequency;
-    level.gain.value = 7 / frequency;
-    tone.connect(level).connect(gain);
-    tone.start();
-  }
-  const sweep=ctx.createBiquadFilter(), swell=ctx.createGain(), pan=ctx.createStereoPanner();
-  sweep.type="bandpass";
-  sweep.Q.value=1.2;
-  swell.gain.value=0;
-  air.connect(sweep).connect(pan).connect(swell).connect(gain);
-  return { ctx, gain, pan, sweep, swell };
-}
-
-export default function Sound({ fa, stage }: { fa: boolean, stage:RefObject<number> }) {
-  const audio = useRef<ReturnType<typeof tundra> | null>(null);
-  const [on, setOn] = useState(false);
-  useEffect(() => () => { void audio.current?.ctx.close(); }, []);
+export default function Sound({fa,stage}:{fa:boolean,stage:RefObject<number>}){
+  const sound=useRef<ReturnType<typeof soundtrack>|null>(null);
+  const enabled=useRef(true);
+  const [status,setStatus]=useState<"ready"|"on"|"off">("ready");
   useEffect(()=>{
-    const sound=audio.current;
-    if(!on||!sound)return;
-    let frame=0, last=stage.current;
-    function mix(){
-      const {ctx,pan,sweep,swell}=sound!;
-      const p=stage.current;
-      const speed=Math.min(1,Math.abs(p-last)*80);
-      const envelope=Math.sin(p*Math.PI)**4*speed;
-      sweep.frequency.setTargetAtTime(220+envelope*1520,ctx.currentTime,.064);
-      swell.gain.setTargetAtTime(envelope*.68,ctx.currentTime,.098);
-      pan.pan.setTargetAtTime(.76*Math.sin(p*Math.PI*2),ctx.currentTime,.083);
-      last=p;
-      frame=requestAnimationFrame(mix);
+    if(!window.AudioContext){setStatus("off");return;}
+    const audio=soundtrack(stage);
+    sound.current=audio;
+    function sync(){
+      if(sound.current!==audio)return;
+      audio.volume(enabled.current);
+      setStatus(!enabled.current?"off":audio.ctx.state==="running"?"on":"ready");
     }
-    mix();
-    return ()=>{cancelAnimationFrame(frame);sound.swell.gain.setTargetAtTime(0,sound.ctx.currentTime,.1);};
-  },[on,stage]);
-  function toggle() {
-    const { ctx, gain } = audio.current ??= tundra();
-    void ctx.resume();
-    gain.gain.setTargetAtTime(on ? 0 : 0.27, ctx.currentTime, 0.28);
-    setOn(!on);
+    function start(event?:Event){
+      if(event?.target instanceof Element&&event.target.closest(".sound"))return;
+      if(enabled.current&&!document.hidden&&audio.ctx.state!=="running")void audio.ctx.resume().catch(sync);
+      sync();
+    }
+    audio.ctx.onstatechange=sync;
+    const events=["pointerdown","touchend","click","keydown"];
+    events.forEach(type=>window.addEventListener(type,start,{capture:true,passive:true}));
+    document.addEventListener("visibilitychange",start);
+    start();
+    return ()=>{
+      events.forEach(type=>window.removeEventListener(type,start,true));
+      document.removeEventListener("visibilitychange",start);
+      sound.current=null;
+      audio.ctx.onstatechange=null;
+      audio.dispose();
+    };
+  },[stage]);
+  function toggle(){
+    const audio=sound.current;
+    if(!audio)return;
+    enabled.current=status!=="on";
+    if(enabled.current)void audio.ctx.resume().catch(()=>setStatus("ready"));
+    audio.volume(enabled.current);
+    setStatus(!enabled.current?"off":audio.ctx.state==="running"?"on":"ready");
   }
-  const label = fa ? (on ? "صدا روشن" : "صدا خاموش") : (on ? "Sound on" : "Sound off");
-  return <button className="sound" aria-label={label} aria-pressed={on} onClick={toggle}>
+  const label=fa?{ready:"پخش موسیقی",on:"صدا روشن",off:"صدا خاموش"}[status]
+    :{ready:"Play sound",on:"Sound on",off:"Sound off"}[status];
+  return <button className="sound" aria-label={label} aria-pressed={status==="on"} data-state={status} onClick={toggle}>
     <span className="wave" aria-hidden>{[5,12,19,9,15,7,4].map((h,i) => <i key={i} style={{height:h,animationDelay:-i*.19+"s"}}/>)}</span>
     <span>{label}</span>
   </button>;

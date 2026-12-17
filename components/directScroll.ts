@@ -30,18 +30,26 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
     heights = sections.map(s=>s.offsetHeight);
     scroll();
   }
+  // Accelerate into a shot, cruise through its centre, ease out without
+  // overshoot. Retain velocity through interrupted or reversed gestures.
+  let speed=0;
   function paint(_:number,ms:number){
     const delta = target-stage.current;
     if(!dirty && !delta) return;
     dirty=false;
-    const dt = Math.min(ms,160)/1000;
-    const limit = Math.max(1.23,Math.abs(delta)*3)*dt;
-    const t = stage.current = reduced || Math.abs(delta)<.0005 ? target :
-      stage.current+Math.sign(delta)*Math.min(limit,Math.abs(delta)*(1-Math.exp(-7.8*dt)));
+    const dt = Math.min(ms,100)/1000;
+    const gap=Math.abs(delta);
+    const cruise=.59+Math.max(0,gap-1)*1.9;
+    const desired=Math.sign(delta)*Math.min(cruise,gap*4.25);
+    speed+=(desired-speed)*(1-Math.exp(-dt*8.3));
+    const step=speed*dt;
+    const settle=reduced||gap<.0004||(step*delta>0&&Math.abs(step)>=gap);
+    const t=stage.current=settle?target:Math.max(0,Math.min(6,stage.current+step));
+    if(settle)speed=0;
     const next = Math.round(t);
     if(next!==active){active=next;select(next);}
     const phase=t%1;
-    light.style.opacity = reduced?"0":String(Math.pow(Math.sin(phase*Math.PI),12)*.43);
+    light.style.opacity = reduced?"0":String(Math.pow(Math.sin(phase*Math.PI),10)*.33);
     light.style.setProperty("--x",(28+phase*50)+"%");
     const y=window.scrollY;
     plates.forEach((plate,i)=>{
@@ -59,10 +67,10 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
       plate.style.transform=reduced?"":"scale("+zoom+") rotate("+(bank*(leave-enter))+"deg)";
       const shift= Math.max(0,Math.min(heights[i]-innerHeight,y-offsets[i]));
       const pin=y-offsets[i]-shift;
-      const fade=reduced?1:1-ease(.12,.43,distance);
+      const fade=reduced?1:1-ease(.102,.455,distance);
       box.style.visibility=fade>0?"visible":"hidden";
       box.style.opacity=String(fade);
-      box.style.transform=reduced?"":"translate3d(0,"+(pin-d*innerHeight*.28)+"px,0)";
+      box.style.transform=reduced?"":"translate3d(0,"+(pin-d*innerHeight*.19)+"px,0)";
       box.style.filter=fade===1||!fade?"":"blur("+((1-fade)*10)+"px)";
       if(i>0) rows[i].forEach((row,j)=>{
         const delayed=ease(.04,.47, distance*(1+j*.21));
@@ -76,6 +84,24 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
   const trigger=ScrollTrigger.create({start:0,end:"max",onUpdate:scroll,onRefresh:measure});
   const observer=new ResizeObserver(measure);
   sections.forEach(s=>observer.observe(s));
+  // Help a deliberate short swipe finish a chapter on mobile browsers
+  // whose native snap would return to its origin. Keep pinch zoom, long
+  // scrollable sections, dialogs and reduced motion native.
+  let start:Touch|undefined,from=0;
+  function begin(e:TouchEvent){
+    start=!reduced&&e.touches.length===1&&!document.querySelector("dialog[open]")?e.touches[0]:undefined;
+    from=Math.round(target);
+  }
+  function finish(e:TouchEvent){
+    if(!start||e.touches.length||Math.abs(heights[from]-innerHeight)>4)return;
+    const end=e.changedTouches[0],dy=start.clientY-end.clientY;
+    if(Math.abs(dy)<49||Math.abs(dy)<1.35*Math.abs(start.clientX-end.clientX))return;
+    const dest=from+Math.sign(dy);
+    if(!sections[dest]||Math.abs(target-from)>.55)return;
+    sections[dest].scrollIntoView({behavior:"smooth"});
+  }
+  window.addEventListener("touchstart",begin,{passive:true});
+  window.addEventListener("touchend",finish,{passive:true});
   gsap.ticker.add(paint);
-  return ()=>{trigger.kill();observer.disconnect();gsap.ticker.remove(paint);};
+  return ()=>{window.removeEventListener("touchstart",begin);window.removeEventListener("touchend",finish);trigger.kill();observer.disconnect();gsap.ticker.remove(paint);};
 }

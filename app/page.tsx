@@ -61,7 +61,7 @@ export default function Page() {
       {gpu && !reduced ? <World stage={stage} onFailure={()=>setGpu(false)}/> : <div className="lite">
         {index===1 && <QuietOx/>}
         {[2,6].includes(index) && <img src="/mark.webp" alt=""/>}
-        {index>=3 && index<=5 && <img className="still" src={"/"+["ascent","exchange","stones"][index-3]+".webp"} alt=""/>}
+        {index>=3 && index<=5 && <img className="still" src={"/"+["ascent","exchange","library"][index-3]+".webp"} alt=""/>}
       </div>}
       <div className="exposure"/>
     </div>
