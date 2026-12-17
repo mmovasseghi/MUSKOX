@@ -8,7 +8,7 @@ function renderStill(canvas:HTMLCanvasElement){
   const ctx=canvas.getContext("2d");
   if(!ctx)return;
   const {width:w,height:h}=canvas;
-  const {body,hairs,motes}=sculpt(true);
+  const {body,hairs,motes,frost}=sculpt(true);
   const {position:p,normal:n,detail}=body.attributes;
   const index=body.index!.array;
   const frame=ctx.createImageData(w,h);
@@ -82,7 +82,7 @@ function renderStill(canvas:HTMLCanvasElement){
     ctx.fill();
   }
   ctx.restore();
-  body.dispose();hairs.dispose();motes.dispose();
+  body.dispose();hairs.dispose();motes.dispose();frost.dispose();
 }
 
 export default function QuietOx(){

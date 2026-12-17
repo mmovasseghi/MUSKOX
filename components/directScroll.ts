@@ -57,6 +57,7 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
       const box=boxes[i];
       const visible=distance<.7;
       if(!visible && plate.style.visibility==="hidden") return;
+      sections[i].classList.toggle("is-near",visible);
       plate.style.visibility=visible?"visible":"hidden";
       box.style.visibility=visible?"visible":"hidden";
       if(!visible) return;

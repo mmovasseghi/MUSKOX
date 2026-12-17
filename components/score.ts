@@ -1,130 +1,102 @@
 import type { RefObject } from "react";
 
-// 80 BPM. The renderer and the look-ahead scheduler use the same clock,
-// including when autoplay starts halfway through a bar.
-const period=.75;
-export const beat=()=>performance.now()/(1000*period);
-const pitch=(midi:number)=>440*2**((midi-69)/12);
-const chords=[
-  [38,45,53,64], [34,41,50,57], [41,48,57,64], [43,50,58,65],
-  [33,40,55,60], [34,41,53,62], [38,45,54,64]
-];
-const themes=[
-  [69,0,0,65,0,0,64,0], [50,0,0,0,57,0,53,0],
-  [77,0,76,0,72,0,69,0], [55,62,67,69,70,74,77,81],
-  [57,69,0,64,55,67,60,64], [74,0,77,81,0,74,70,0],
-  [69,0,74,0,76,0,78,81]
+// The supplied seamless file spans 64 four-beat bars. Use its measured
+// length, including on browsers that report a different MP3 padding length.
+const loopSeconds = 142.22079;
+const beatsPerLoop = 256;
+const period = loopSeconds / beatsPerLoop;
+let origin = 0;
+export const beat = () => (performance.now() / 1000 - origin) / period;
+
+// Each chapter has a cutoff, low shelf, upper presence and a resonant
+// transition note. Keep one streaming decoder, even on long visits.
+const scenes = [
+  [11900, 1, 0, 168], [5300, 4, -1, 84], [15700, 0, 2, 336],
+  [14000, 1, 1, 448], [8600, 3, 1, 224], [12100, -1, 2, 298], [15300, 1, 0, 168]
 ];
 
 export function soundtrack(stage:RefObject<number>){
   const ctx=new AudioContext();
+  const track=new Audio();
+  track.preload="none";
+  track.loop=true;
+  track.src="/veil.mp3";
   const master=ctx.createGain(), limiter=ctx.createDynamicsCompressor();
   master.gain.value=0;
   master.connect(limiter).connect(ctx.destination);
-  const echo=ctx.createDelay(),feedback=ctx.createGain(),room=ctx.createBiquadFilter();
-  echo.delayTime.value=period*.75;
-  feedback.gain.value=.32;
-  room.frequency.value=2450;
-  echo.connect(room).connect(feedback);
-  feedback.connect(echo);
-  feedback.connect(master);
+  const low=ctx.createBiquadFilter(),air=ctx.createBiquadFilter(),high=ctx.createBiquadFilter();
+  low.type="lowshelf";low.frequency.value=180;
+  air.type="highshelf";air.frequency.value=2700;
+  high.type="lowpass";high.Q.value=-4;
+  ctx.createMediaElementSource(track).connect(low).connect(air).connect(high).connect(master);
 
-  // Short stereo reflections followed by a diffuse tail. The dry attack
-  // stays centred while each channel has an independent decay.
-  const hall=ctx.createConvolver(),wet=ctx.createGain();
-  const impulse=ctx.createBuffer(2,Math.floor(ctx.sampleRate*1.85),ctx.sampleRate);
-  for(let i=0;i<2;i++){
-    const data=impulse.getChannelData(i);
-    for(let n=0;n<data.length;n++){
-      const age=n/ctx.sampleRate;
-      data[n]=age<.028?0:(Math.random()*2-1)*Math.exp(-3.25*age);
-    }
-  }
-  hall.buffer=impulse;
-  wet.gain.value=.36;
-  hall.connect(wet).connect(master);
-  const voices=[
-    [1,.36,.12,.054],[1,.29,.21,.09],[1,.41,.19,.06,.08],
-    [1,.38,.04,.12],[1,.7,.19,.25,.055],[1,.27,.075,.025],[1,.51,.24,.09]
-  ].map(partials=>ctx.createPeriodicWave(new Float32Array(partials.length+1),new Float32Array([0,...partials])));
-
-  const layers=chords.map((chord,i)=>{
-    const bus=ctx.createGain();
-    bus.gain.value=0;
-    bus.connect(master);
-    chord.forEach((note,k)=>{
-      const osc=ctx.createOscillator(),level=ctx.createGain();
-      osc.type=(i===4&&k===1)?"triangle":"sine";
-      osc.frequency.value=pitch(note);
-      osc.detune.value=k*1.25;
-      level.gain.value=[.115,.067,.058,.035][k];
-      osc.connect(level).connect(bus);osc.start();
-    });
-    return bus;
-  });
-  const air=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),pan=ctx.createStereoPanner(),wind=ctx.createGain();
-  air.buffer=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate);
-  const samples=air.buffer.getChannelData(0);
+  const wind=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),pan=ctx.createStereoPanner(),level=ctx.createGain();
+  wind.buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
+  const samples=wind.buffer.getChannelData(0);
   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
-  air.loop=true;filter.type="bandpass";filter.Q.value=.83;
-  wind.gain.value=.05;
-  air.connect(filter).connect(pan).connect(wind).connect(master);
-  air.start();
-
-  function strike(note:number,at:number,duration:number,volume:number,side:number,bass=false){
-    const osc=ctx.createOscillator(),env=ctx.createGain(),panner=ctx.createStereoPanner();
-    if(!bass)osc.setPeriodicWave(voices[Math.round(stage.current)]);
-    panner.pan.value=side;
-    osc.frequency.setValueAtTime(pitch(note)*(bass?1.78:1),at);
-    if(bass)osc.frequency.exponentialRampToValueAtTime(pitch(note),at+.14);
-    env.gain.setValueAtTime(0,at);
-    env.gain.linearRampToValueAtTime(volume,at+(bass?.012:.046));
-    env.gain.exponentialRampToValueAtTime(.0001,at+duration);
-    osc.connect(env).connect(panner).connect(master);
-    if(!bass){panner.connect(echo);panner.connect(hall);}
-    osc.start(at);osc.stop(at+duration+.04);
-  }
-  let next=0,last=stage.current,lastChapter=Math.round(last);
+  wind.loop=true;filter.type="bandpass";filter.Q.value=.8;level.gain.value=0;
+  wind.connect(filter).connect(pan).connect(level).connect(master);
+  let chapter=Math.round(stage.current),active=false,disposed=false,started=false;
+  let pauseId=0,timer=0,generation=0;
   function arrange(){
-    if(ctx.state!=="running"||document.hidden||!audible)return;
-    const now=ctx.currentTime,b=beat(),s=stage.current,chapter=Math.round(s);
-    const gust=Math.sin(Math.PI*s)**4;
-    const speed=Math.min(1,Math.abs(s-last)*55);
-    const swell=gust*(.25+speed*.75);
-    layers.forEach((bus,i)=>{
-      const weight=Math.max(0,1-Math.abs(i-s));
-      bus.gain.setTargetAtTime(Math.sqrt(weight)*(.84+.14*Math.sin(b*Math.PI*.5)),now,.13);
-    });
-    filter.frequency.setTargetAtTime(290+95*Math.sin(b*.44)+swell*1650,now,.083);
-    pan.pan.setTargetAtTime(.85*Math.sin(s*2*Math.PI),now,.088);
-    wind.gain.setTargetAtTime(.059+swell*.64,now,.085);
-    if(chapter!==lastChapter){
-      strike(chords[chapter][0],now,1.65,.23,0,true);
-      strike(themes[chapter][0]+12,now+.12,2.4,.057,s>last?.48:-.48);
-      lastChapter=chapter;
-    }
-    last=s;
-    if(next<b-.07)next=Math.ceil(b*2)/2;
-    while(next<b+.17){
-      const tick=Math.round(next*2),k=tick%8;
-      const at=now+Math.max(0,(next-b)*period);
-      const note=themes[chapter][k];
-      if(note){
-        const n=note+((tick%32>=24&&k===0)?12:0);
-        strike(n,at,chapter===4?.8:2.3,.061,(k%2?1:-1)*.36);
-        strike(n+12,at,.65,.013,0);
-      }
-      if(k===0||(chapter===4&&k%2===0)||(chapter===1&&k===1)){
-        strike(chords[chapter][0],at,.94,.13,0,true);
-      }
-      next+=.5;
+    if(!active||ctx.state!=="running")return;
+    const now=ctx.currentTime,s=stage.current,near=Math.round(s);
+    const swell=Math.sin(Math.PI*s)**4;
+    const left=Math.floor(s),a=scenes[left],b=scenes[Math.min(6,left+1)];
+    const mix=(i:number)=>a[i]+(b[i]-a[i])*(s-left);
+    high.frequency.setTargetAtTime(mix(0)*(1-.57*swell),now,.18);
+    low.gain.setTargetAtTime(mix(1),now,.22);
+    air.gain.setTargetAtTime(mix(2),now,.22);
+    filter.frequency.setTargetAtTime(260+1370*swell,now,.14);
+    pan.pan.setTargetAtTime(.75*Math.sin(s*2*Math.PI),now,.18);
+    level.gain.setTargetAtTime(.006+.133*swell,now,.13);
+    if(chapter!==near){
+      const note=ctx.createOscillator(),gain=ctx.createGain();
+      note.frequency.value=scenes[near][3];
+      gain.gain.setValueAtTime(.0001,now);
+      gain.gain.exponentialRampToValueAtTime(.048,now+.26);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+2.8);
+      note.connect(gain).connect(master);note.start();note.stop(now+3);
+      chapter=near;
     }
   }
-  let audible=false;
-  const timer=window.setInterval(arrange,45);
-  function volume(on:boolean){
-    audible=on;
-    master.gain.setTargetAtTime(on && !document.hidden ? .54 : 0,ctx.currentTime,.065);
+  function lock(){
+    // Nudge toward the playback clock without a jump when audio unlocks.
+    if(!active || track.paused || !Number.isFinite(track.duration))return;
+    const phase=track.currentTime/track.duration*beatsPerLoop;
+    const error=beat()-phase;
+    origin+=(error-Math.round(error/4)*4)*period*.12;
   }
-  return {ctx,volume,dispose(){clearInterval(timer);void ctx.close();}};
+  track.addEventListener("timeupdate",lock);
+  function stop(){
+    generation++;
+    clearTimeout(pauseId);
+    active=false;
+    clearInterval(timer);
+    master.gain.setTargetAtTime(0,ctx.currentTime,.043);
+    pauseId=window.setTimeout(()=>{if(!active)track.pause();},220);
+  }
+  async function play(){
+    clearTimeout(pauseId);
+    if(!started){
+      wind.start();
+      started=true;
+    }
+    const current=generation;
+    await Promise.all([ctx.resume(),track.play()]);
+    if(disposed||current!==generation)return;
+    if(!active){
+      active=true;
+      arrange();
+      timer=window.setInterval(arrange,85);
+    }
+    master.gain.setTargetAtTime(.82,ctx.currentTime,.23);
+  }
+  return {ctx,track,play,stop,dispose(){
+    disposed=true;
+    clearTimeout(pauseId);clearInterval(timer);
+    track.removeEventListener("timeupdate",lock);
+    track.pause();track.removeAttribute("src");track.load();
+    void ctx.close();
+  }};
 }

@@ -4,11 +4,12 @@ import * as THREE from "three";
 import { sculpt } from "./ox";
 
 import { beat } from "./score";
-import { bodyFragment,bodyVertex,planeVertex,eyeFragment,coronaFragment,dustVertex,dustFragment,hairVertex,hairFragment } from "./oxShaders";
+import { bodyFragment,bodyVertex,planeVertex,eyeFragment,coronaFragment,dustVertex,frostVertex,dustFragment,hairVertex,hairFragment } from "./oxShaders";
 
 type Props={stage:RefObject<number>,mobile:boolean,tilt:THREE.Vector2};
 export function Instinct({stage,mobile,tilt}:Props){
   const root=useRef<THREE.Group>(null!);
+  const ice=useRef<THREE.Points>(null!);
   const skull=useRef<THREE.Group>(null!);
   const corona=useRef<THREE.Mesh>(null!);
   const model=useMemo(()=>sculpt(mobile),[mobile]);
@@ -19,6 +20,7 @@ export function Instinct({stage,mobile,tilt}:Props){
       forceSinglePass:true,vertexShader:bodyVertex,fragmentShader:bodyFragment});
     const hair=new THREE.ShaderMaterial({...base,vertexShader:hairVertex,fragmentShader:hairFragment});
     const dust=new THREE.ShaderMaterial({...base,vertexShader:dustVertex,fragmentShader:dustFragment});
+    const frost=new THREE.ShaderMaterial({...base,vertexShader:frostVertex,fragmentShader:dustFragment});
     const halo=new THREE.ShaderMaterial({...base,premultipliedAlpha:true,vertexShader:planeVertex,fragmentShader:coronaFragment});
     const eye=new THREE.ShaderMaterial({...base,premultipliedAlpha:true,vertexShader:planeVertex,fragmentShader:eyeFragment});
     const breath=new THREE.ShaderMaterial({...base,vertexShader:planeVertex,
@@ -31,10 +33,10 @@ export function Instinct({stage,mobile,tilt}:Props){
             float r=length(q*vec2(1.16,.74))/(.027+u*.31);
             mist+=exp(-r*r)*smoothstep(.0,.14,u)*(1.-smoothstep(.16,.72,u));
           }
-          gl_FragColor=vec4(.39,.73,1.,mist*.125*(1.-smoothstep(.0,.36,abs(cut))));
+          gl_FragColor=vec4(.39,.73,1.,mist*.158*(1.-smoothstep(.0,.36,abs(cut))));
         }`
     });
-    return {body,hair,dust,halo,eye,breath,uniforms};
+    return {body,hair,dust,frost,halo,eye,breath,uniforms};
   },[]);
   useEffect(()=>()=>Object.values(model).forEach(g=>g.dispose()),[model]);
   useEffect(()=>()=>Object.values(shaders).forEach(m=>{if(m instanceof THREE.Material)m.dispose();}),[shaders]);
@@ -50,10 +52,11 @@ export function Instinct({stage,mobile,tilt}:Props){
     anchor.rotation.set(mobile?.156:0,-Math.atan(anchor.position.x/8),0,"YXZ");
     const head=skull.current;
     const bow=Math.pow(.5+.5*Math.cos((t-1.7)*Math.PI/3),9);
+    ice.current.visible=Math.abs(cut)>.008;
     head.position.y=.065*inhale+.075-.13*bow;
     head.scale.setScalar(1+.025*inhale);
-    head.rotation.set(tilt.y*.16+.066*inhale+.115*bow+.63*Math.max(0,-cut),
-      .16*Math.sin(t*.524)+tilt.x*.46+1.35*cut,.031*Math.sin(t*1.05)+cut*.17);
+    head.rotation.set(tilt.y*.16+.066*inhale+.115*bow+.41*Math.max(0,-cut),
+      .16*Math.sin(t*.524)+tilt.x*.46+.81*cut,.031*Math.sin(t*1.05)+cut*.17);
     corona.current.position.z=-1.96+.26*Math.sin(t*1.047);
     const u=shaders.uniforms;
     u.t.value=t;
@@ -67,6 +70,7 @@ export function Instinct({stage,mobile,tilt}:Props){
     </mesh>
     <points frustumCulled={false} geometry={model.motes} material={shaders.dust} renderOrder={1}/>
     <group ref={skull}>
+      <points ref={ice} frustumCulled={false} geometry={model.frost} material={shaders.frost} renderOrder={1}/>
       <lineSegments geometry={model.hairs} material={shaders.hair} renderOrder={1}/>
       <mesh frustumCulled={false} geometry={model.body} material={shaders.body} renderOrder={-2}/>
       {[-1,1].map(side=><group key={side}>

@@ -52,10 +52,11 @@ function Medal({i}:{i:number}){
   </group>;
 }
 
-function Leaf({index}:{index:number}){
+function Leaf({index,stage}:{index:number;stage:RefObject<number>}){
   const mat=useRef<THREE.ShaderMaterial>(null!);
   const uniform=useMemo(()=>({angle:{value:0},arch:{value:0},level:{value:0},side:{value:1}}),[]);
   useFrame(()=>{
+    if(Math.abs(stage.current-5)>.52)return;
     const u=mat.current.uniforms;
     const turning=index>=10;
     const f=turning?(beat()/4-(index-10)*.11+1)%1:Number(index%2);
@@ -141,7 +142,7 @@ export function Vault({stage}:{stage:RefObject<number>}){
           <meshBasicMaterial color={colors[i]}/>
         </mesh>
       </group>)}
-      {Array.from({length:13},(_,i)=><Leaf key={i} index={i}/>)}
+      {Array.from({length:13},(_,i)=><Leaf stage={stage} key={i} index={i}/>)}
       <group position={[0,.33,0]}><Flare color="#f9faff" width={2.3}/><Flare color="#ffb55c" width={4.4} height={.09}/></group>
     </group>
     <instancedMesh ref={ink} args={[undefined,undefined,sparks]} frustumCulled={false}>

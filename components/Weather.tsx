@@ -63,6 +63,8 @@ export function Weather({stage}:{stage:RefObject<number>}){
           vec3 shade=vec3(.47,.74,.96);
           if(chapter==1.)shade=vec3(.37,.72,1.);
           if(chapter==3.)shade=vec3(.34,.87,.89);
+          // With no camera sweep only the ground fog contributes.
+          if(gust<.0001){gl_FragColor=vec4(shade,drift*.41);return;}
           vec2 sweep=(v-.5)*vec2(aspect,1.);
           vec2 x=vec2(dot(sweep,dir),dot(sweep,vec2(-dir.y,dir.x)));
           float f=fog(vec2(x.x*4.-p*9.,x.y*5.)+vec2(0.,t*.29));

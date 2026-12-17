@@ -1,6 +1,15 @@
+// A travelling, reversible boundary shared by the mesh and its ice crystals.
+const formation=`
+  float front(vec3 p,float cut){
+    float side=abs(p.x)*.038;
+    float sweep=(cut<0.?p.y:-p.y)*.055;
+    return abs(cut)+side+sweep+.021*sin(8.*p.y+3.*p.x);
+  }
+`;
+
 // Lighting in view space keeps the long cool softbox reflections moving
 // across the metal when the visitor turns the sculpture.
-export const bodyVertex=`
+export const bodyVertex=`${formation}
   attribute vec4 detail;
   uniform float t,cut;
   varying vec4 grain;
@@ -16,12 +25,16 @@ export const bodyVertex=`
     p.x+=mane*u*u*(.089*gust-.06);
     p.z+=mane*u*u*.13*sin(t*1.7+id*6.+p.y);
     float k=abs(cut);
-    open=smoothstep(.16,.86,k+(.24*id-.045)*mane);
-    // First separate the mantle into individual vanes, then turn each
-    // through a different arc. The skull and horns recede together.
-    float a=6.283*id+cut*3.;
-    p+=open*mane*vec3(5.2*cos(a),4.8*sin(a),id*6.-1.);
-    p*=1.-smoothstep(.4,.93,k)*.98;
+    open=smoothstep(.18,.74,front(local,cut)+(.11*id-.065)*mane);
+    float a=6.283*id+cut*2.;
+    p+=open*open*mane*vec3(1.46*cos(a),1.4*sin(a),id*2.-.4);
+    p.x+=sign(p.x)*open*open*step(.5,detail.z)*.25;
+    float breath=sin(t*1.047);
+    if(abs(detail.z-3.)<.5){
+      p.x*=1.+.037*breath;
+      p.z+=.024*breath;
+    }
+    p*=1.-smoothstep(.56,1.,k)*.34;
     vec4 mv=modelViewMatrix*vec4(p,1.);
     view=-mv.xyz;
     n=normalMatrix*normal;
@@ -35,6 +48,7 @@ export const bodyFragment=`
   varying float open;
   float sq(float v){return v*v;}
   void main(){
+    if(open>.95)discard;
     float u=grain.x,v=grain.y,id=grain.w;
     float horn=1.-step(.5,abs(grain.z-1.));
     float mane=1.-step(.5,abs(grain.z-2.));
@@ -63,21 +77,29 @@ export const bodyFragment=`
       float line=abs(v-.248-.038*sin(7.*u));
       float inlay=(1.-smoothstep(.0,.01,line))*smoothstep(.26,.52,u);
       // A pulse runs from the boss to each tip every four beats.
-      float light=exp(-sq((u+ .32-1.64*fract(t/3.))*8.));
+      float light=exp(-sq((u+.32-1.64*fract(t/3.))*8.));
+      float groove=.5+.5*cos(v*75.398+u*8.);
+      float carving=abs(v-.252-.029*sin(18.*u+v*15.));
+      float tracing=exp(-carving*135.)*smoothstep(.15,.34,u);
       color=(steel*1.19+vec3(.018,.068,.124))*(.90+.09*weave+.032*rings)+rim;
       color+=vec3(.34,.68,.94)*(smoothstep(.73,1.,u)+.57*light);
       color=mix(color,vec3(1.,.61,.21)*(.56+.45*sun+.36*sky+.52*light),gold);
-      color+=vec3(.36,.82,1.)*inlay*(.62+light);
+      color+=vec3(.36,.82,1.)*(inlay*(.4+light)+tracing*(.42+1.2*light)+.11*groove);
+      color+=vec3(1.,.65,.35)*gold*light;
     }else if(nose>.5){
       float x=abs(local.x)/(.697*(1.+.14*(local.y+.877)/.395))-.55;
       float y=(local.y+.877)/.395-.075-x*.68;
       float holes=sq(x/.245)+sq(y/.28);
-      color=(steel*.39+rim*.54)*(.24+.76*smoothstep(.62,1.,holes));
+      float grainLight=.5+.25*sin(206.*x+cos(109.*y))+.25*sin(152.*y+sin(x*134.));
+      color=(steel*.42+rim*.54)*(.11+.89*smoothstep(.57,1.,holes))*(.81+.24*grainLight);
+      color+=vec3(.28,.49,.6)*pow(sun,5.)*grainLight;
       color+=vec3(.11,.17,.21)*exp(-sq((holes-1.2)*5.));
     }else if(mane>.5){
       float band=exp(-sq((local.y-3.+mod(t*1.5,9.)+.37*local.x)*2.7));
       float fleck=pow(abs(sin(v*119.+u*6.)),10.);
-      color=(steel*(.21+.58*id)+rim*.86)*weave;
+      float silk=.82+.18*sin(255.*v+u*9.+sin(66.*v+u*4.));
+      color=(steel*(.25+.58*id)+rim*.86)*weave*silk;
+      color+=vec3(.07,.31,.51)*fleck*pow(max(0.,dot(R,normalize(vec3(-.15,.56,.81)))),5.);
       color+=vec3(.02,.36,.66)*(band*.6+pow(u,3.))*(.46+fleck)*id;
       color*=.4+.6*smoothstep(-2.8,-1.,local.y);
     }else{
@@ -87,8 +109,9 @@ export const bodyFragment=`
         color*=.16+.84*smoothstep(.27,1.4,socket);
       }
     }
-    color+=vec3(.25,.72,1.)*open;
-    gl_FragColor=vec4(color,1.-smoothstep(.38,.78,abs(cut)));
+    float seam=exp(-sq((open-.51)*5.3));
+    color+=vec3(.29,.78,1.)*seam;
+    gl_FragColor=vec4(color,1.-smoothstep(.39,.95,open));
   }`;
 
 export const planeVertex=`
@@ -102,12 +125,15 @@ export const eyeFragment=`
     vec2 p=st*vec2(2.38,3.63);
     float r=length(p);
     float lid=1.-smoothstep(.77,1.,abs(p.y+.21*p.x*p.x)/max(.02,blink)+p.x*p.x);
-    float iris=1.-smoothstep(.65,.83,length(p*vec2(1.55,1.)));
-    float pupil=1.-smoothstep(.29,.48,length(p*vec2(.73,1.68)));
-    vec3 c=vec3(1.,.29,.022)*exp(-1.67*r);
-    c+=vec3(1.,.62,.13)*lid*(.43+iris*1.12)*(1.-pupil);
-    c+=vec3(1.,.89,.6)*exp(-length((p-vec2(-.14,.33))*12.))*2.;
-    c+=vec3(1.,.47,.09)*exp(-abs(p.y)*16.-abs(p.x)*1.6)*.38;
+    vec2 eye=(p-vec2(.075*sin(.86*t),.04*cos(t*.73)))*vec2(1.26,.89);
+    float d=length(eye);
+    float iris=1.-smoothstep(.69,.87,d);
+    float fibers=.74+.18*sin(atan(eye.y,eye.x)*31.+d*3.);
+    float pupil=1.-smoothstep(.36,.43,length(eye*vec2(.88,2.42)));
+    vec3 c=vec3(1.,.31,.038)*(.49*exp(-1.77*r)+.13*exp(-abs(p.y)*14.-abs(p.x)*1.2));
+    c+=vec3(1.,.55,.065)*lid*(.28+iris*1.48*fibers)*(1.-pupil);
+    c+=vec3(.94,.86,.6)*exp(-abs(d-.52)*13.)*lid*.61;
+    c+=vec3(.97,.99,1.)*exp(-length((eye-vec2(-.23,.24))*13.))*3.5*lid;
     float power=blink*(1.-smoothstep(.16,.43,abs(cut)))*(1.-smoothstep(.72,1.,length(st)));
     gl_FragColor=vec4(c*power,min(c.r,.82)*power);
   }`;
@@ -134,6 +160,26 @@ export const coronaFragment=`
     c+=blue*exp(-abs(p.y-radius)*68.-abs(p.x)*2.8);
     float alpha=(1.-smoothstep(.22,.74,abs(cut)))*(1.-smoothstep(1.32,1.6,r));
     gl_FragColor=vec4(c*alpha,c.b*alpha*.63);
+  }`;
+
+export const frostVertex=`${formation}
+  uniform float cut,t,px;
+  attribute float seed;
+  varying vec3 tint;
+  void main(){
+    float wave=front(position,cut);
+    float spread=smoothstep(.3,.94,wave+.085*seed);
+    float a=seed*117.+spread*4.5*sign(cut)+.19*t;
+    vec3 p=position;
+    vec3 release=vec3(cos(a)*(1.2+seed*3.7),sin(a)*3.1,seed*4.-1.);
+    release.x+=cut>0.?1.4:-1.4;
+    p+=spread*release;
+    p.z+=.027;
+    vec4 mv=modelViewMatrix*vec4(p,1.);
+    gl_Position=projectionMatrix*mv;
+    gl_PointSize=clamp(px*(1.3+2.7*seed*seed+spread*2.)*7./max(1.,-mv.z),1.,9.);
+    float f=smoothstep(.19,.46,wave)*(1.-smoothstep(.62,.98,abs(cut)));
+    tint=mix(vec3(.12,.56,.97),vec3(.83,.98,1.),seed)*f*(.56+.4*cos(t*4.+seed*47.));
   }`;
 
 export const dustVertex=`

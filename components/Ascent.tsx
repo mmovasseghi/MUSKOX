@@ -19,9 +19,10 @@ function path(p:THREE.Vector3,f:number,arm:number,b:number){
   p.set(r*cos(a),-2.13+f*3.72+.074*sin(12*f-b*PI/2),r*sin(a)-.41*f);
 }
 
-function CodeGate(){
+function CodeGate({stage}:{stage:RefObject<number>}){
   const portal=useRef<THREE.Group>(null!);
   useFrame(()=>{
+    if(Math.abs(stage.current-3)>.52)return;
     const b=beat();
     portal.current.rotation.y=.27*sin(b*PI/4);
     portal.current.children[0].rotation.z=b*PI/4;
@@ -104,6 +105,6 @@ export function Ascent({stage}:{stage:RefObject<number>}){
     <group ref={runners}>{colors.map(c=><group key={c}><Flare width={1.65} color={c}/><Flare width={2.85} height={.064} color={c}/></group>)}</group>
     <mesh position-y={-.23}><cylinderGeometry args={[.006,.013,3.89,8]}/><meshBasicMaterial color="#8cfffb"/></mesh>
     <Flare width={.47} height={5.6} color="#21ffce"/>
-    <CodeGate/>
+    <CodeGate stage={stage}/>
   </group>;
 }

@@ -1,5 +1,5 @@
 "use client";
-import { Component, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
+import { memo, Component, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
@@ -88,7 +88,7 @@ function Flurry({mobile,stage}:{mobile:boolean,stage:RefObject<number>}) {
 function Scene({stage,onFailure}: Props) {
   const {size,gl}=useThree();
   const mobile=size.width<=size.height;
-  const frameStats=useRef({samples:0,elapsed:0});
+  const frameStats=useRef({samples:0,elapsed:0,fast:0});
   const rig=useRef<THREE.Group>(null!);
   const aim=useRef(new THREE.Vector2());
   const tilt=useMemo(()=>new THREE.Vector2(),[]);
@@ -105,10 +105,15 @@ function Scene({stage,onFailure}: Props) {
     if(dt<.25 && !document.hidden){
       stats.samples++;
       stats.elapsed+=dt;
-      if(stats.elapsed>3){
-        const dpr=gl.getPixelRatio();
-        if(stats.samples/stats.elapsed<33 && dpr>(mobile?1.26:1.01)){
-          setDpr(Math.max(mobile?1.25:1,dpr-.25));
+      if(stats.elapsed>2.5){
+        const dpr=gl.getPixelRatio(),fps=stats.samples/stats.elapsed;
+        // Vary pixel density only. All passes and motion remain intact.
+        const min=mobile?1.15:1, max=mobile?1.75:1.55;
+        stats.fast=fps>56?stats.fast+1:0;
+        if(fps<42&&dpr>min)setDpr(Math.max(min,dpr-.15));
+        else if(stats.fast>=3&&dpr<max&&dpr<window.devicePixelRatio){
+          setDpr(Math.min(max,window.devicePixelRatio,dpr+.1));
+          stats.fast=0;
         }
         stats.samples=stats.elapsed=0;
       }
@@ -116,8 +121,9 @@ function Scene({stage,onFailure}: Props) {
     const s=stage.current, t=clock.elapsedTime, i=Math.round(s), d=s-i;
     const beat=Math.sin(Math.PI*s)**4;
     const h=6.142,w=h*size.width/size.height;
-    const x=mobile?0:w*.207, y=mobile?h*(i===5?.222:i===3?.176:.204):0;
-    const scale=mobile?Math.min(w*.153,h*(i===5?.064:.069)):Math.min(w*.073,h*.13);
+    const short=mobile&&size.height<735;
+    const x=mobile?0:w*.207, y=mobile?h*(i===5||i===6?(short?.259:.229):i===3?.176:.204):0;
+    const scale=mobile?Math.min(w*.153,h*(i===5?(short?.049:.058):.069)):Math.min(w*.073,h*.13);
     const angle=[.76,-.34,.65,-1.46,1.26,-.59,0][Math.floor(s)];
     const orbit=Math.sin((s%1)*Math.PI*2)*beat;
     const bank=[.09,-.16,.35,-.23,.34,-.18,0][Math.floor(s)];
@@ -166,11 +172,13 @@ function Scene({stage,onFailure}: Props) {
   </>;
 }
 
-export default function World(props:Props){
+function World(props:Props){
   const touch=useMemo(()=>navigator.maxTouchPoints>0,[]);
   return <Guard fail={props.onFailure}>
-    <Canvas camera={{position:[0,0,8],fov:42}} dpr={touch?[1.25,1.75]:[1,1.55]} gl={{alpha:true,antialias:!touch,powerPreference:"high-performance"}}>
+    <Canvas camera={{position:[0,0,8],fov:42}} dpr={touch?[1.25,1.5]:[1,1.55]} gl={{alpha:true,antialias:!touch,powerPreference:"high-performance"}}>
       <Scene {...props}/>
     </Canvas>
   </Guard>;
 }
+
+export default memo(World);

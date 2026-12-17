@@ -122,7 +122,7 @@ export function sculpt(mobile:boolean){
       const x=chin?.58*k:.78+.58*k,y=chin?-1.15:.46+k*.57;
       const end=chin?-2.67+.46*k+.49*r:-2.26+.93*k+.63*r;
       const z=chin?1.25-.28*k:.97-.68*k+.13*a;
-      const gain=.028+.17*random()**5;
+      const gain=.034+.22*random()**5;
       for(let step=0;step<12;step++){
         for(const i of [step,step+1]){
           const u=i/12;
@@ -131,6 +131,15 @@ export function sculpt(mobile:boolean){
           weights.push(u,gain,a);
         }
       }
+    }
+  }
+  // Short, swept guard hairs around the muzzle catch the breathing light.
+  for(const side of [-1,1])for(let j=0;j<82;j++){
+    const k=random(),x=.43+.15*k,y=-.89-.29*k,length=.17+.36*random();
+    const bend=.18*random(),gain=.04+.19*random();
+    for(let i=0;i<7;i++)for(const t of [i/7,(i+1)/7]){
+      lines.push(side*(x+t*length),y+t*(.04-t*bend),1.56-.26*k+.1*sin(t*PI));
+      weights.push(t,gain,k);
     }
   }
   hairs.setAttribute("position",new THREE.Float32BufferAttribute(lines,3));
@@ -151,5 +160,19 @@ export function sculpt(mobile:boolean){
   }
   motes.setAttribute("position",new THREE.Float32BufferAttribute(points,3));
   motes.setAttribute("seed",new THREE.Float32BufferAttribute(seed,1));
-  return {body,motes,hairs};
+  // Barycentric samples lie on the actual triangles. Both travel
+  // directions use the same surface positions, with no CPU particle loop.
+  const count=mobile?12000:24000;
+  const frost=new THREE.BufferGeometry();
+  const base=new Float32Array(count*3),keys=new Float32Array(count);
+  for(let j=0;j<count;j++){
+    const at=3*Math.floor(random()*(indices.length/3));
+    const a=3*indices[at],b=3*indices[at+1],c=3*indices[at+2];
+    const u=sqrt(random()),v=random()*u;
+    for(let k=0;k<3;k++)base[j*3+k]=(1-u)*positions[a+k]+(u-v)*positions[b+k]+v*positions[c+k];
+    keys[j]=random();
+  }
+  frost.setAttribute("position",new THREE.BufferAttribute(base,3));
+  frost.setAttribute("seed",new THREE.BufferAttribute(keys,1));
+  return {body,motes,hairs,frost};
 }

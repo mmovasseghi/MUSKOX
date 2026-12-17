@@ -1,26 +1,26 @@
 export const ids = ["arrival", "instinct", "signature", "journey", "creation", "vault", "contact"];
 export const stories = {
   en: [
-    ["Arrival", "MUSKOX", "I’m Mohammad Sina Movasseghi Nezhad. I lead technology at Weket. MUSKOX is my personal mark."],
-    ["Instinct", "Hold ground", "I chose the musk ox for its protective instinct. Stubborn in a storm, gentle with its own. That’s how I try to lead."],
-    ["The signature", "One letter", "The horns trace an M. I see three names in that shape. Mohammad, Movasseghi, and the one I chose for this world, MUSKOX."],
-    ["The journey", "First lines", "I started programming in 2015. Two years later I was teaching it. Explaining a problem to someone else still changes how I solve it."],
-    ["Selected work", "WeSwapX", "At Weket, I led the design and development of WeSwapX from end to end. My work connects what people see on screen with what happens behind each exchange."],
-    ["The vault", "Still learning", "Teaching taught me to stay a student. Lately, I’ve been exploring how to work with AI and how to question its answers."],
-    ["Collaboration", "Let’s build", "I’m Mohammad Sina Movasseghi Nezhad, CTO at Weket. Have a project in mind? Tell me who it’s for and what you want to change."],
+    ["Arrival", "MUSKOX", "I’m Mohammad Sina Movasseghi Nezhad. I lead technology and software development at Weket. MUSKOX is my personal mark."],
+    ["My instinct", "In the storm", "I chose the musk ox for the way it protects its herd. Tough in a storm, gentle with its own. When the pressure is on, my team should know I’ve got their back."],
+    ["My mark", "One letter", "Two horns rise from a single point and sweep apart. Trace their curves and you’ll see an M. That’s my signature on everything I build."],
+    ["My journey", "Beyond code", "Two years after writing my first line of code, I was teaching programming. Today I design software architecture and lead a team from the first technical decision to launch."],
+    ["Selected work", "WeSwapX", "We designed and built WeSwapX together at Weket. I led the technical work, bringing design and engineering together to make a complex exchange feel simple."],
+    ["The vault", "Ask better", "Where could this fail? That’s my first question when AI suggests a solution. These courses helped me ask sharper questions and test the answers."],
+    ["Collaboration", "Let’s build", "I’m Mohammad Sina Movasseghi Nezhad, Chief Technology and Software Development Officer at Weket. Our team brings design, engineering and product growth together. What’s your idea?"],
   ],
   fa: [
-    ["آغاز", "MUSKOX", "من محمدسینا موثقی‌نژاد هستم، مدیر فناوری وکت. ماسک‌آکس نشان شخصی منه."],
-    ["غریزه", "پشت هم", "گاو مشکین رو به‌خاطر غریزه‌ی حمایت از گله انتخاب کردم. وسط طوفان سرسخته و با نزدیک‌هاش مهربونه. دوست دارم برای تیمم همین‌طور باشم."],
-    ["نشان من", "یک حرف", "انحنای شاخ‌ها حرف M رو می‌سازه. برای من، این حرف اول سه اسمه. محمد، موثقی و اسمی که برای این دنیا انتخاب کردم، MUSKOX."],
-    ["مسیر من", "اولین خط‌ها", "سال ۱۳۹۴ برنامه‌نویسی رو شروع کردم. دو سال بعد تدریس می‌کردم. هنوز هم وقتی مسئله‌ای رو برای کسی توضیح می‌دم، راه تازه‌ای برای حلش پیدا می‌کنم."],
-    ["پروژه منتخب", "WeSwapX", "در وکت، طراحی و توسعه‌ی WeSwapX رو از ابتدا تا انتها به عهده داشتم. از چیزی که کاربر روی صفحه می‌بینه تا اتفاقاتی که پشت هر تبادل می‌افته."],
-    ["گنجینه", "همیشه شاگرد", "تدریس بهم یاد داد که همیشه شاگرد بمونم. این روزها دارم یاد می‌گیرم چطور با هوش مصنوعی کار کنم و جواب‌هاش رو به چالش بکشم."],
-    ["همکاری", "با هم بسازیم", "من محمدسینا موثقی‌نژاد، مدیر فناوری وکت هستم. اگه ایده‌ای برای همکاری داری، برام بنویس قراره برای چه کسی چه چیزی رو تغییر بدیم."],
+    ["آغازِ روایت", "ماسک آکس", "من محمدسینا موثقی‌نژاد هستم، مدیر ارشد فناوری و توسعه نرم‌افزار در ویکت. ماسک آکس نشان شخصی منه."],
+    ["غریزه‌ی من", "وقتِ طوفان", "گاو مشکین رو به‌خاطر غریزه‌ی حمایت از گله انتخاب کردم. وسط طوفان سرسخته و با نزدیک‌هاش مهربونه. وقتی فشار کار بالا می‌ره، اولین وظیفه‌م اینه که کنار تیمم بایستم."],
+    ["نشان من", "یک حرف", "دو شاخ از یک نقطه جان می‌گیرن و در دو جهت اوج می‌گیرن. بین این دو قوس، حرف M رو می‌بینی. این امضای منه پای هر چیزی که می‌سازم."],
+    ["مسیر من", "فراتر از کد", "دو سال بعد از اولین خط کدم، برنامه‌نویسی درس می‌دادم. امروز مسئولیت معماری نرم‌افزار و هدایت تیم توسعه با منه، از اولین تصمیم فنی تا روز عرضه."],
+    ["پروژه منتخب", "وی سوآپ", "وی سوآپ رو با هم‌تیمی‌هام در ویکت طراحی کردیم و ساختیم. من هدایت فنی پروژه رو به عهده داشتم. با هم، قدم‌به‌قدم مسیر تبادل رو برای کاربر ساده‌تر کردیم."],
+    ["گنجینه", "هنرِ پرسیدن", "«این راه‌حل کجا شکست می‌خوره؟» با همین سؤال سراغ پیشنهادهای هوش مصنوعی می‌رم. این دو دوره تمرینی بودن برای دقیق‌تر پرسیدن و آزمودن پاسخ‌ها."],
+    ["همکاری", "با هم بسازیم", "من محمدسینا موثقی‌نژاد، مدیر ارشد فناوری و توسعه نرم‌افزار در ویکت هستم. قدرت ویکت به تیمشه. اینجا طراح‌ها و مهندس‌ها کنار هم ایده‌ات رو به محصولی تبدیل می‌کنن که با کسب‌وکارت رشد کنه."],
   ],
 };
 export type Language = keyof typeof stories;
 export const prompts = {
-  en: ["Who is Sina?", "Why a musk ox?", "What is WeSwapX?"],
-  fa: ["سینا کیه؟", "چرا گاو مشکین؟", "WeSwapX چیه؟"],
+  en: ["Who is Sina?", "Why a musk ox?", "Contact Sina"],
+  fa: ["سینا کیه؟", "چرا گاو مشکین؟", "تماس با سینا"],
 };

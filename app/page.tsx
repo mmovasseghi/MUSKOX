@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { gsap } from "gsap";
 import { ids, stories, type Language } from "../lib/story";
 import { directScroll } from "../components/directScroll";
+import { Action, Contacts } from "../components/Links";
 import Sound from "../components/Sound";
 import Guide, { Spark } from "../components/Guide";
 
@@ -50,13 +51,16 @@ export default function Page() {
     target.focus({preventScroll:true});
   }
   const menu = fa?"فصل‌ها":"Menu";
-  const ask = fa?"از ماسک‌آکس بپرس":"Ask MUSKOX";
+  const ask = fa?"از ماسک آکس بپرس":"Ask MUSKOX";
   return <div className={fa?"site fa":"site"} data-chapter={index}>
     <div className="world" aria-hidden>
       {["muskox","instinct","glacier","aurora","engine","vault","horizon"].map((name,i)=>
         name==="engine" || name==="instinct" ? <div key={name} className={"plate "+name}/> :
-        <img key={name} className={"plate "+(i===0?"portrait":name)} src={"/"+(i===6?"aurora":name)+".webp"} alt=""
-          fetchPriority={i===0?"high":"low"}/> )}
+        <picture key={name}>
+          <source media="(max-aspect-ratio: 2/3)" srcSet={"/"+(i===6?"aurora":name)+"-portrait.webp"}/>
+          <img className={"plate "+(i===0?"portrait":name)} src={"/"+(i===6?"aurora":name)+".webp"} alt=""
+            decoding="async" fetchPriority={i===0?"high":"low"}/>
+        </picture> )}
       <div className="shade"/>
       {gpu && !reduced ? <World stage={stage} onFailure={()=>setGpu(false)}/> : <div className="lite">
         {index===1 && <QuietOx/>}
@@ -66,8 +70,8 @@ export default function Page() {
       <div className="exposure"/>
     </div>
     <header>
-      <button className="brand" onClick={()=>jump(0)} aria-label="MUSKOX">
-        <img alt="" src="/mark.webp" width="64" height="35"/> MUSKOX
+      <button className="brand" onClick={()=>jump(0)} aria-label={story[0][1]}>
+        <img alt="" src="/mark.webp" width="64" height="35"/> <bdi>{story[0][1]}</bdi>
       </button>
       <div className="controls">
         <Sound fa={fa} stage={stage}/>
@@ -79,21 +83,23 @@ export default function Page() {
     </header>
     <main>
       {story.map(([label,title,body],i)=><section tabIndex={-1} id={ids[i]} key={i} aria-label={label}>
-        {i===0 ? <div className="opening">
-          <div className="eyebrow">{fa?"دنیای":"The world of"}</div>
-          <h1>MUSKOX</h1>
+        {i===0 ? <div className="opening" dir={dir}>
+          <div className="eyebrow">{fa?"روایتِ محمدسینا موثقی‌نژاد":"The world of"}</div>
+          <h1>{story[0][1]}</h1>
           <div className="tagline" dir={dir}>{(fa?["ساختن","آفریدن","رشد"]:["Build","Create","Grow"]).map(w=><span key={w}>{w}</span>)}</div>
         </div> : <div className="chapter" dir={dir}>
           <div className="eyebrow">{label}</div>
           <h2 dir="auto">{title}</h2><p>{body}</p>
-          {i===3 && <div className="years">{fa?"۱۳۹۴  /  کدنویسی     ·     ۱۳۹۶  /  تدریس":"2015  /  CODE      ·      2017  /  TEACH"}</div>}
-          {i===4 && <a href="https://weswapx.com/" target="_blank" rel="noreferrer">{fa?"دیدن WeSwapX":"Visit WeSwapX"}</a>}
+          {i===3 && <div className="years">
+            <span><b>{fa?"۱۳۹۴":"2015"}</b> / {fa?"شروع کدنویسی":"Started coding"}</span>
+            <span><b>{fa?"۱۳۹۶":"2017"}</b> / {fa?"شروع تدریس":"Started teaching"}</span>
+          </div>}
+          {i===4 && <div className="links"><Action icon="swap" href="https://weswapx.com/">{fa?"ورود به وی سوآپ":"Visit WeSwapX"}</Action></div>}
           {i===5 && <><div className="links">
-            <a href="https://academy.claude.com/verify/2597c571acf81b85ae239b75276ed686" target="_blank" rel="noreferrer">Claude · AI Fluency</a>
-            <a href="https://oaiacademy.credential.net/4be48f95-0a6a-4076-8545-5d3b50e97e82" target="_blank" rel="noreferrer">OpenAI · AI Foundations</a>
-          </div><small>{fa?"مدارک ارائه‌شده توسط سینا، با لینک بررسی صادرکننده":"Provided by Sina. Check each credential with its issuer."}</small></>}
-          {i===6 && <div className="links"><a href="mailto:mmovasseghi@outlook.com?subject=Weket%20collaboration">{fa?"همکاری با وکت":"Work with Weket"}</a>
-            <a href="https://github.com/mmovasseghi" target="_blank" rel="noreferrer">GitHub</a></div>}
+            <Action icon="course" href="https://academy.claude.com/verify/2597c571acf81b85ae239b75276ed686">Claude · AI Fluency</Action>
+            <Action icon="course" href="https://oaiacademy.credential.net/4be48f95-0a6a-4076-8545-5d3b50e97e82">OpenAI · AI Foundations</Action>
+          </div><small>{fa?"برای بررسی هر گواهی، روی نام دوره بزن.":"Select a course to check the credential with its issuer."}</small></>}
+          {i===6 && <Contacts/>}
         </div>}
       </section>)}
     </main>

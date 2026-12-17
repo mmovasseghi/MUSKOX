@@ -3,8 +3,8 @@
 export const topics = {
   sina: {
     chapter: 3,
-    en: "Mohammad Sina Movasseghi Nezhad is CTO at Weket. He started coding in 2015, went on to teach and later led the design and development of WeSwapX.",
-    fa: "محمدسینا موثقی‌نژاد مدیر فناوری وکته. سال ۱۳۹۴ برنامه‌نویسی رو شروع کرد، بعد سراغ تدریس رفت و طراحی و توسعه‌ی WeSwapX رو به عهده گرفت.",
+    en: "Mohammad Sina Movasseghi Nezhad is Chief Technology and Software Development Officer at Weket. He began programming in 2015 and teaching in 2017.",
+    fa: "محمدسینا موثقی‌نژاد در ویکت مدیر ارشد فناوری و توسعه نرم‌افزاره. سال ۱۳۹۴ کدنویسی و سال ۱۳۹۶ تدریس برنامه‌نویسی رو شروع کرد.",
     examples: [
       "Who is Sina?", "Mohammad Sina Movasseghi Nezhad", "Sina's full name", "Who is behind MUSKOX", "about the founder of this site", "biography", "introduce Sina", "whose portfolio is this", "tell me about him", "what do you know about Sina",
       "سینا کیه", "محمدسینا موثقی نژاد", "محمد سینا کیست", "اسم کامل سینا", "صاحب سایت", "این سایت مال کیه", "سینا رو معرفی کن", "بیوگرافی", "درباره خودش", "سازنده ماسک آکس کیه", "sina kie",
@@ -13,7 +13,7 @@ export const topics = {
   brand: {
     chapter: 1,
     en: "MUSKOX is Sina’s personal mark. He chose the musk ox because it stands its ground in a storm and protects the herd. That’s how he wants to lead his team.",
-    fa: "ماسک‌آکس نشان شخصی سیناست. گاو مشکین رو انتخاب کرده چون توی طوفان دوام میاره و از گله‌اش محافظت می‌کنه. سینا دوست داره برای تیمش همین‌طور باشه.",
+    fa: "ماسک آکس نشان شخصی سیناست. گاو مشکین رو انتخاب کرده چون توی طوفان دوام میاره و از گله‌اش محافظت می‌کنه. برای سینا، رهبری یعنی در سخت‌ترین لحظه‌ها کنار تیمش بمونه.",
     examples: [
       "why a musk ox", "what is MUSKOX", "meaning of the name muskox", "why this animal", "brand story", "protect the herd", "instinct", "how does Sina lead his team", "why a bull", "what does muskox stand for",
       "چرا گاو مشکین", "گاو مشکی", "ماسک آکس چیه", "ماسکوکس", "ماسکاکس", "چرا این حیوان", "معنی اسم ماسک آکس", "داستان برند", "حمایت از گله", "غریزه", "رهبری تیم", "چرا گاومیش", "chera muskox",
@@ -21,8 +21,8 @@ export const topics = {
   },
   mark: {
     chapter: 2,
-    en: "Follow the two horns toward the centre and you’ll see an M. It’s the first letter of three names Sina uses here — Mohammad, Movasseghi and MUSKOX.",
-    fa: "انحنای دو شاخ رو تا وسط دنبال کن تا حرف M رو ببینی. این حرف اول سه اسمه، محمد، موثقی و MUSKOX.",
+    en: "The two horns meet to form an M. It’s the initial of Mohammad and Movasseghi and Sina’s signature on his work.",
+    fa: "مسیر دو شاخ رو تا وسط نشان دنبال کن. جایی که به هم می‌رسن، حرف M رو می‌بینی. حرف اول محمد و موثقی و امضای شخصی سینا.",
     examples: [
       "logo", "MUSKOX logo meaning", "what do the horns mean", "the letter M", "why M", "symbol", "emblem", "mark", "hidden shape", "three names", "signature",
       "لوگو", "معنی لوگوی ماسک آکس", "شاخ ها", "شاخ های ماسک آکس", "حرف ام", "چرا M", "معنی نماد", "نشان سینا", "آرم", "سه اسم", "امضا",
@@ -31,16 +31,16 @@ export const topics = {
   motto: {
     chapter: 0,
     en: "Sina’s motto is “Build · Create · Grow”. You’ll see those three words beneath MUSKOX in the opening scene.",
-    fa: "شعار ماسک‌آکس «ساختن، آفریدن، رشد» است. در صحنه‌ی اول همین سه کلمه رو زیر اسم MUSKOX می‌بینی.",
+    fa: "شعار ماسک آکس «ساختن، آفریدن، رشد» است. در صحنه‌ی اول همین سه کلمه رو زیر اسم ماسک آکس می‌بینی.",
     examples: ["slogan", "MUSKOX tagline", "motto", "build create grow", "three words", "شعار", "شعار ماسک آکس", "ساختن آفریدن رشد", "سه کلمه"],
   },
   role: {
     chapter: 6,
-    en: "Sina leads technology at Weket as CTO. One example of his work there is WeSwapX, which he led from design through development.",
-    fa: "سینا مدیر فناوری وکته. یکی از کارهاش در وکت، هدایت طراحی و توسعه‌ی WeSwapX از ابتدا تا انتها بوده.",
+    en: "At Weket, Sina leads technology and software development. He works with designers and engineers to turn early product ideas into working software.",
+    fa: "سینا در ویکت مدیر ارشد فناوری و توسعه نرم‌افزاره. تیم ویکت از طراحی تجربه‌ی کاربر تا معماری نرم‌افزار، توسعه و عرضه‌ی محصول کنار هم کار می‌کنه.",
     examples: [
       "Weket", "where does Sina work", "what does Sina do", "CTO", "Sina's job", "Sina's current role", "what does Sina do for a living", "what is his position at Weket", "company",
-      "وکت", "سینا کجا کار میکنه", "سینا چیکاره است", "سینا چه کاره است", "شغل سینا", "سمت فعلی", "نقش سینا در وکت", "مدیر فناوری", "شرکت",
+      "ویکت", "تیم ویکت", "ویکت چیکار میکنه", "مدیر ارشد فناوری و توسعه نرم افزار", "تیم سینا", "وکت", "سینا کجا کار میکنه", "سینا چیکاره است", "سینا چه کاره است", "شغل سینا", "سمت فعلی", "نقش سینا در وکت", "مدیر فناوری", "شرکت",
     ],
   },
   skills: {
@@ -54,8 +54,8 @@ export const topics = {
   },
   journey: {
     chapter: 3,
-    en: "Sina wrote his first lines of code in 2015. By 2017 he was teaching programming. He says explaining a problem to someone still helps him find a new way to solve it.",
-    fa: "سینا سال ۱۳۹۴ اولین خط‌های کدش رو نوشت و سال ۱۳۹۶ برنامه‌نویسی درس می‌داد. می‌گه هنوز هم وقتی مسئله‌ای رو برای کسی توضیح می‌ده، راه تازه‌ای برای حلش پیدا می‌کنه.",
+    en: "Sina started coding in 2015 and teaching in 2017. Today he designs software architecture and leads development at Weket.",
+    fa: "سینا سال ۱۳۹۴ کدنویسی رو شروع کرد و دو سال بعد تدریس رو. امروز در ویکت روی معماری نرم‌افزار و هدایت تیم توسعه کار می‌کنه.",
     examples: [
       "when did Sina start programming", "how did he learn to code", "when did he begin programming", "how did he start coding", "first lines of code", "career journey", "experience", "how long has he been coding", "2015", "2017", "when did he teach", "teaching",
       "سینا از کی برنامه نویسی رو شروع کرد", "کی شروع کرد", "چند ساله کد میزنه", "اولین کد", "مسیر کاری", "سابقه کار", "سال ۱۳۹۴", "۱۳۹۶", "تدریس", "کی درس میداد", "از کجا شروع کرد",
@@ -63,8 +63,8 @@ export const topics = {
   },
   swap: {
     chapter: 4,
-    en: "WeSwapX is the exchange project featured here. At Weket, Sina led its design and development, from the screens people use to the software behind each exchange.",
-    fa: "وی‌سواپ‌اکس پروژه‌ی صرافیه که در فصل پنجم می‌بینی. سینا در وکت طراحی و توسعه‌اش رو از رابط کاربری تا نرم‌افزار پشت هر تبادل هدایت کرده.",
+    en: "WeSwapX is an exchange platform designed and built by the Weket team. Sina led the technical work, collaborating with the team to make each step simpler for users.",
+    fa: "وی سوآپ حاصل همکاری طراح‌ها و مهندس‌های تیم ویکته. سینا هدایت فنی پروژه رو به عهده داشت و همراه تیم روی ساده‌تر شدن مسیر تبادل برای کاربر کار کرد.",
     examples: [
       "What is WeSwapX?", "We Swap", "exchange project", "Sina's projects", "portfolio", "what has he built", "who designed WeSwapX", "Sina's role in WeSwapX", "selected work",
       "وی سواپ ایکس", "ویسواپ", "وی سواپ اکس", "صرافی", "کار سینا در WeSwapX", "نقش سینا در وی سواپ", "پروژه های سینا", "سینا چه کارهایی انجام داده", "نمونه کار", "چی ساخته", "وی سواپ رو کی ساخته", "پروژه منتخب",
@@ -81,11 +81,11 @@ export const topics = {
   },
   contact: {
     chapter: 6,
-    en: "For a project with Sina, choose “Work with Weket” in the last chapter. A good first message explains who the project is for and what you’d like to change for them.",
-    fa: "برای همکاری با سینا در فصل آخر «همکاری با وکت» رو بزن. توی پیامت بگو پروژه برای چه کسیه و قراره چه چیزی رو براش تغییر بده.",
+    en: "You can reach Sina directly by email or phone. For a project with Weket, start with the problem you want to solve and who you’re solving it for.",
+    fa: "از اینجا می‌تونی مستقیم با سینا تماس بگیری. برای همکاری با تیم ویکت، از ایده‌ات و مسئله‌ای بگو که می‌خوای حل کنی.",
     examples: [
       "contact", "get in touch with Sina", "work with Weket", "how do I hire Sina", "email", "collaboration", "collaborate", "project proposal", "can we work together", "reach out",
-      "چطور با سینا ارتباط بگیرم", "راه تماس", "تماس با سینا", "همکاری با وکت", "همکاری با سینا", "ایمیل", "چطور پیام بدم", "سینا رو چطوری میشه پیدا کرد", "سفارش پروژه", "پیشنهاد همکاری", "میخوام همکاری کنم", "استخدام",
+      "چطور با سینا ارتباط بگیرم", "شماره تماس", "شماره سینا", "ایمیل سینا", "شماره موبایل", "راه ارتباطی", "چطور تماس بگیرم", "phone number", "Sina email", "call Sina", "راه تماس", "تماس با سینا", "همکاری با وکت", "همکاری با سینا", "ایمیل", "چطور پیام بدم", "سینا رو چطوری میشه پیدا کرد", "سفارش پروژه", "پیشنهاد همکاری", "میخوام همکاری کنم", "استخدام",
     ],
   },
   github: {
@@ -95,16 +95,21 @@ export const topics = {
     examples: ["GitHub", "source code", "Sina repositories", "open source", "گیت هاب", "گیتهاب سینا", "سورس کد", "مخزن کد"],
   },
   site: {
-    en: "This site uses Next.js. React Three Fiber and Drei build the 3D scenes, GSAP coordinates the camera with your scroll, and Web Audio plays a different theme for each chapter.",
-    fa: "سایت با Next.js ساخته شده. صحنه‌های سه‌بعدی با React Three Fiber و Drei اجرا می‌شن، GSAP حرکت دوربین رو با اسکرول هماهنگ می‌کنه و Web Audio برای هر فصل موسیقی خودش رو می‌سازه.",
+    en: "Next.js runs the site. React Three Fiber and Drei draw the 3D scenes. GSAP guides the camera and Web Audio shapes the soundtrack as you scroll.",
+    fa: "سایت با Next.js ساخته شده. React Three Fiber و Drei صحنه‌ها رو می‌سازن، GSAP دوربین رو حرکت می‌ده و Web Audio موسیقی رو با هر فصل هماهنگ می‌کنه.",
     examples: [
-      "how was this website built", "site tech stack", "animations", "3D scenes", "soundtrack", "music", "camera", "three js", "GSAP", "Next.js",
-      "سایت با چی ساخته شده", "تکنولوژی سایت", "انیمیشن", "سه بعدی", "صحنه ها", "موسیقی سایت", "آهنگ", "صدای سایت", "دوربین",
+      "how was this website built", "site tech stack", "animations", "3D scenes",  "camera", "three js", "GSAP", "Next.js",
+      "سایت با چی ساخته شده", "تکنولوژی سایت", "انیمیشن", "سه بعدی", "صحنه ها",  "دوربین",
     ],
   },
+  music: {
+    en: "You’re hearing Beyond the Frozen Veil by Synth-thetic. The light along the horns and the moving stairs follow the music. Use the sound button at the top to pause or resume.",
+    fa: "قطعه‌ی «Beyond the Frozen Veil» اثر Synth-thetic رو می‌شنوی. حرکت نور روی شاخ‌ها و پله‌ها با موسیقی هماهنگه. از بالای صفحه می‌تونی صدا رو قطع یا دوباره پخش کنی.",
+    examples: ["موسیقی سایت", "آهنگ", "اسم موزیک", "صدای سایت", "soundtrack", "music", "song title", "background music"],
+  },
   help: {
-    en: "Hi! I’m the MUSKOX guide. I match questions to Sina’s published story right on your device. Try asking what the horns mean or how he started coding.",
-    fa: "سلام! من راهنمای ماسک‌آکس هستم. همین‌جا روی دستگاهت از بین روایت‌های منتشرشده‌ی سینا جواب پیدا می‌کنم. می‌تونی بپرسی شاخ‌های لوگو چه معنی می‌دن یا سینا چطور برنامه‌نویسی رو شروع کرد.",
+    en: "Hi! I’m the MUSKOX guide. Ask me about Sina’s story, why he chose a musk ox, or how to work with Weket.",
+    fa: "سلام! من راهنمای ماسک آکس هستم. دوست داری از داستان سینا بدونی، از نشان ماسک آکس یا از همکاری با تیم ویکت؟",
     examples: ["hello", "hello there", "what can you do", "what is your name", "hi", "hey", "help", "who are you", "how does this chat work", "privacy", "سلام", "درود", "سلام چطوری", "چه کاری میتونی انجام بدی", "اسمت چیه", "راهنما", "تو کی هستی", "چت چطور کار میکنه", "حریم خصوصی", "salam"],
   },
   cost: {

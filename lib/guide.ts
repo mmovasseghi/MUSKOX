@@ -13,6 +13,7 @@ function normalize(input: string) {
     .replace(/[\p{M}ـ]/gu, "").replace(/[۰-۹٠-٩]/g, d => String(d.charCodeAt(0) & 15))
     .replace(/['’]s\b/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim()
     .replace(/^(?:good morning|hi|hey|hello|سلام|درود) /, "")
+    .replace(/وکت/g, "ویکت")
     .replace(/musk ox\b/g, "muskox").replace(/we swap\b/g, "weswap")
     .replace(/وی ?سواپ(?: ?(?:ایکس|اکس))?/g, "weswapx")
     .replace(/ماسک ?اکس/g, "muskox");
@@ -78,7 +79,12 @@ export function trainGuide(corpus: Record<string, Topic>) {
     }
     // Decline private, transactional and unsupported biographical questions
     // even if they contain a high-scoring project or person name.
-    const unrelated = /\b(?:password|secret|token|key|address|birth\w*|age|old|married|salary|live[sd]?|safe|price|investment|wallet|buy|sell|profit|phone|number|born)\b|where (?:is|was) .+ from|اهل کجا|تولد|سن سینا|سالشه|ساله است|شماره|رمز|ادرس|خونه|حقوق|خرید|فروش|قیمت|سرمایه|کیف پول|امنیت|سود|متاهل|ازدواج/.test(text);
+    const unrelated = /\b(?:password|secret|token|key|address|birth\w*|age|old|married|salary|live[sd]?|safe|price|investment|wallet|buy|sell|profit|born)\b|where (?:is|was) .+ from|اهل کجا|تولد|سن سینا|سالشه|ساله است|رمز|ادرس|خونه|حقوق|خرید|فروش|قیمت|سرمایه|کیف پول|امنیت|سود|متاهل|ازدواج/.test(text);
+    const wantsContact = /\b(?:phone|mobile|call|email|e mail|contact|reach|hire)\b|شماره|تلفن|ایمیل|تماس|همکاری/.test(text);
+    if (wantsContact && !unrelated && !/\b(?:bank|card|account|support)\b|کارت|حساب|پشتیبانی|بانک/.test(text)) {
+      id = "contact";
+      best = 1;
+    }
     const topic = !unrelated && best >= 0.47 ? corpus[id] : undefined;
     return {
       lang, id: topic ? id : "unknown", chapter: topic?.chapter,
