@@ -164,3 +164,21 @@ c6e65aa11f7558ee493d10e76d677de889ab2e937a7c22721a23d0343907a90f  lib/guide.ts
 21de9b5f4672dfff9ab81b6491b5eaae456ee7b350c554f8322ef97e58c0a183  package.json
 fe7fde504b1373d2511944d4c9e658a9538fd5cbe1d8d3b8d5ac9437a607834e  vercel.json
 ```
+
+## Instinct eclipse · 2026-12-17
+
+New shader module and geometry written for this site with Three.js and GLSL. The horns, metal surface, layered mane, stars, eyes and eclipse are generated procedurally. The still image is rendered at runtime from the same mesh in Canvas2D. Owner feedback screenshot used for critique only. Local browser captures remain outside Git. Updated chapter code, layout, renderer, tests, README and continuity. SHA-256 of changed Git blobs excluding this index.
+
+```text
+4dc8bc95941042d4f80357f8bdd83f67d9610895458e5004d08681b3a76450ce  README.md
+071f48761a948fa084fc8d6c9ee3e23e739dd8cf4187252f9395aedf40b5e938  app/globals.css
+91194e8e90fe11f9d28a795798bd4c8cdf3e9598060bc23a6494c987250bcc73  components/Instinct.tsx
+5249ef081dff59982b977e016c84ab4f54f2df5746b78659e2ee7c7dfb474683  components/QuietOx.tsx
+dfaa022964e6558f939f2ee0ffff8a618d2c9e0e795e65bdda78146c3020eba7  components/ox.test.mjs
+00f71c46af3ca30de1190e009668d7e88ce0c93b08b04bdd5b003a665217a13a  components/ox.ts
+c67be7d5417715216f560d8a1844a297e4d59354cd46775daa348071318510dd  components/oxShaders.ts
+3c9ac9400e07eadc1ca6ba5018823bd08db8c66f10cb00d0a49b915123ef55e4  docs/continuity/HISTORY.md
+165ccd9dd30fe83d74ce0563b5ee352dc3ff032ccc792a554df6e016d9e20773  docs/continuity/PROJECT-BRIEF.md
+55e8c7db8d94cc0ee09b5922ed8de8e22bcd20495fa3a45d9b031f49d39eb99e  docs/continuity/STATE.md
+450a666edebcaae5a35385eb1091730dda14355790cd04fdc73b05ccf5f5e1d5  docs/continuity/sessions/2026-12-17-023.md
+```

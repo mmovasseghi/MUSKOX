@@ -114,3 +114,7 @@ Intended reply «سینا، اسلاید دوم رو بدون عکس پس‌زم
 Owner request «کاپیوتر منو خاموش کن». At 2026-12-17 03:42:39 UTC Windows accepted the local shutdown request with a 60-second countdown. Completion cannot be observed after power-off. No website changes.
 
 Intended reply «خاموش شدن کامپیوتر با مهلت ۶۰ ثانیه‌ای زمان‌بندی شد. فایل‌های بازت رو همین حالا ذخیره کن. برای لغو، Win + R رو بزن و shutdown /a رو اجرا کن.»
+
+## 023 — New Instinct sculpture, 2026-12-17 Tehran
+
+[Owner prompt, visual decisions, checks and intended reply](sessions/2026-12-17-023.md). [e8e3077](https://github.com/mmovasseghi/MUSKOX/commit/e8e30778ef9498143cc5656737119b0440bd0260) replaces the rejected filament face with a three-dimensional blue-metal musk ox, animated halo and a new still renderer. Owner review pending.

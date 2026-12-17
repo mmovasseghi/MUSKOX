@@ -41,3 +41,7 @@ Sina prioritizes phones above other displays. Preserve the exchange rings, integ
 ## Ask MUSKOX — 2026-12-17
 
 Sina requires a free-only guide customized for MUSKOX. DeepSeek is optional. No paid inference, automatic paid fallback or dependence on promotional credits. This supersedes the earlier model integration preference for the guide. Running bilingual retrieval entirely on the visitor’s device is the current implementation choice.
+
+## Second Instinct revision — 2026-12-17
+
+Sina rejected the blue filament portrait with glowing white eyes in the screenshot. He asked for a more attractive design. Keep the previous requirements for a live, mobile-first subject with no photographic backdrop in chapter two. The blue-metal mane, recurved horns, warm eyes and eclipse are creative choices pending his review.
