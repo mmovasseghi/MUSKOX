@@ -142,3 +142,11 @@ Owner requested fixing direct SSH from the Windows computer. [Diagnosis, local w
 ## 029 — Direct Windows SSH restored — 2026-12-17 Tehran
 
 Owner asked to complete the work. [Verified host key, connection and scope](sessions/2026-12-17-029.md). A private local helper now binds the current Ethernet address and pins the verified RSA host key. Password login and a read-only command succeeded. No server changes from this chat.
+
+## 030 — Native SSH routing attempt — 2026-12-17 Tehran
+
+Owner asked for ordinary system SSH to work without the helper. [Sanitized request, Happ setting, interrupted check and intended reply](sessions/2026-12-17-030.md). Happ's per-app direct rule was set for Windows OpenSSH and its tunnel was reconnected, but the owner stopped Computer Use before a post-change SSH test. No server changes.
+
+## 031 — Ordinary SSH reaches authentication — 2026-12-17 Tehran
+
+Owner clarified that the VPN should stay enabled while SSH uses the ordinary connection. [Verified routing, local OpenSSH configuration, test and intended reply](sessions/2026-12-17-031.md). A host-specific local OpenSSH configuration binds the Ethernet address. The literal SSH command reached the server's password prompt. No server changes.
