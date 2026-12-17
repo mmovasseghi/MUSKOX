@@ -130,3 +130,7 @@ Intended reply «خاموش شدن کامپیوتر با مهلت ۶۰ ثانی�
 ## 026 — Connection recheck — 2026-12-17 Tehran
 
 Owner asked «الان نمیتونی به سرور وصل شی ؟». A fresh DNS query resolved the requested new hostname to the supplied server address. A fresh OpenSSH connection to port 22 again timed out during banner exchange before authentication. No server changes. Intended reply «دامنه جدید الان به سرور اشاره می‌کند، اما SSH همچنان پیش از صفحه ورود پاسخ نمی‌دهد. هنوز نمی‌توانم به سرور وارد شوم. لطفاً از کنسول پنل سرور وضعیت سرویس SSH و محدودیت‌های اتصال روی پورت ۲۲ را بررسی کن یا یک مسیر دسترسی جایگزین بده. پس از دسترسی، انتشار را ادامه می‌دهم.»
+
+## 027 — Browser SSH route — 2026-12-17 Tehran
+
+Owner reported that SSH Easy connects while local SSH does not. [Sanitized findings and intended reply](sessions/2026-12-17-027.md). Browser SSH established a session. No server command or modification was successfully executed from this chat. A separate open deployment conversation appears to be operating on the same host, so avoid overlapping changes.
