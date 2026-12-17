@@ -138,3 +138,7 @@ Owner reported that SSH Easy connects while local SSH does not. [Sanitized findi
 ## 028 — Local SSH diagnosis — 2026-12-17 Tehran
 
 Owner requested fixing direct SSH from the Windows computer. [Diagnosis, local workaround and unresolved key check](sessions/2026-12-17-028.md). The Happ tunnel routes unbound SSH into a path that accepts TCP but sends no banner. Binding the Ethernet address reaches host-key verification immediately. No server changes.
+
+## 029 — Direct Windows SSH restored — 2026-12-17 Tehran
+
+Owner asked to complete the work. [Verified host key, connection and scope](sessions/2026-12-17-029.md). A private local helper now binds the current Ethernet address and pins the verified RSA host key. Password login and a read-only command succeeded. No server changes from this chat.
