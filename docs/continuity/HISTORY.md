@@ -126,3 +126,7 @@ Intended reply «خاموش شدن کامپیوتر با مهلت ۶۰ ثانی�
 ## 025 — Requested server and domain cutover — 2026-12-17 Tehran
 
 [Sanitized owner request, verified GitHub update, access failures and intended reply](sessions/2026-12-17-025.md). Both repository branches now point to the release candidate. The requested server cutover remains pending because SSH does not send a server banner and the new hostname returns NXDOMAIN. No server changes were made.
+
+## 026 — Connection recheck — 2026-12-17 Tehran
+
+Owner asked «الان نمیتونی به سرور وصل شی ؟». A fresh DNS query resolved the requested new hostname to the supplied server address. A fresh OpenSSH connection to port 22 again timed out during banner exchange before authentication. No server changes. Intended reply «دامنه جدید الان به سرور اشاره می‌کند، اما SSH همچنان پیش از صفحه ورود پاسخ نمی‌دهد. هنوز نمی‌توانم به سرور وارد شوم. لطفاً از کنسول پنل سرور وضعیت سرویس SSH و محدودیت‌های اتصال روی پورت ۲۲ را بررسی کن یا یک مسیر دسترسی جایگزین بده. پس از دسترسی، انتشار را ادامه می‌دهم.»

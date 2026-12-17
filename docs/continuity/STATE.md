@@ -63,3 +63,7 @@ The point cloud and polygon tracing have been replaced. The animal remains a pho
 ## Server cutover attempt — verified 2026-12-17 10:36 UTC
 
 Owner requested publication on the new MUSKOX hostname and removal of the old MUSKOX host. GitHub main and redesign/arctic-v3 were verified at 7006dd577c86e8298436a227776444001d4465ae after fast-forward push. Local static archive .qa/MUSKOX-site.zip remains ready. Public DNS resolvers 1.1.1.1 and 8.8.8.8 returned NXDOMAIN for the new hostname. TCP port 22 connected to the supplied host but OpenSSH and PuTTY received no SSH banner before timeout. No login occurred. Server health, web configuration, certificate, file paths and WeSwapX isolation could not be inspected. No server, DNS, certificate or production site was changed. Publication and removal remain pending.
+
+## Connection recheck — 2026-12-17 Tehran
+
+The requested new hostname now resolves to the supplied server address in a fresh local DNS query. OpenSSH port 22 still times out during banner exchange. Authentication and server inspection remain blocked. No server changes.
