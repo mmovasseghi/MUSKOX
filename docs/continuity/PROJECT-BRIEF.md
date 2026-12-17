@@ -65,3 +65,7 @@ Sina confirmed that overly fast transitions hurt the experience. Preserve immedi
 ## Language and motion - 2026-12-17
 
 Confirmed by Sina. Start in Persian on every fresh page load, with English available. Preserve the improved pacing and prioritize smooth phone rendering, especially the first two transitions. Validate actual frame timings and retain the full effects.
+
+## Camera landing and reveal - 2026-12-17
+
+Sina wants smoother cinematic camera motion across all chapters and the full formation of the hero and elements visible after the transition. Publish to GitHub first, then update the server. The separate timings in 037 are implementation choices.

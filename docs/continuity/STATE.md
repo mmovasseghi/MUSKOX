@@ -93,3 +93,7 @@ Production serves e665d043544d8fb3e7558c9e31a8ddb9d9c41c24. Public HTML and page
 ## Persian start and phone navigation - verified 2026-12-17 17:47 UTC
 
 The live site serves the local static export of 739196f97c7aff27bc9e69dca164572569c0382a. HTML is Persian and RTL before JavaScript. The production page script and HTML matched the build. [Live browser checks and limitations](sessions/2026-12-17-036.md).
+
+## Camera and chapter assembly - 2026-12-17 18:44 UTC
+
+The live static build is c088dfe467e037d6cdb6ff7799e8eb9818cd6f4c. Public HTML and JS matched the local export. Verified the dedicated deployment, web checks, and browser results in [037](sessions/2026-12-17-037.md).

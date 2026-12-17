@@ -170,3 +170,7 @@ Owner clarified that the VPN should stay enabled while SSH uses the ordinary con
 ## 036 - Persian entry and smoother opening camera moves - 2026-12-17 Tehran
 
 [Owner prompt, testing, deployment, evidence and intended reply](sessions/2026-12-17-036.md). Published 739196f with the Persian default, new opening camera paths, continuous frost streams and lower-cost mobile compositing. A live phone simulation passed 14 adjacent moves. Frame timing still needs physical device testing.
+
+## 037 - Camera and chapter assembly - 2026-12-17 Tehran
+
+[Owner prompt, decisions, deployment and intended reply](sessions/2026-12-17-037.md). Both branches were pushed before publishing c088dfe. A dedicated reveal clock now runs after the camera arrives. All seven chapters checked in the live site. Physical phone timing remains open.
