@@ -1,20 +1,19 @@
-# Staged only. Activate after a valid origin certificate is installed and exchange health is verified.
+# Replace RELEASE_ID with the staged static release before validation.
 server {
     listen 80;
     listen [::]:80;
-    server_name muskox.movasseghistore.com;
-    root /var/www/muskox/public;
+    server_name muskox.weswapx.com;
     location ^~ /.well-known/acme-challenge/ { root /var/www/muskox/acme; try_files $uri =404; }
     location / { return 301 https://$host$request_uri; }
 }
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
-    server_name muskox.movasseghistore.com;
-    ssl_certificate /etc/letsencrypt/live/muskox.movasseghistore.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/muskox.movasseghistore.com/privkey.pem;
+    server_name muskox.weswapx.com;
+    ssl_certificate /etc/letsencrypt/live/muskox.weswapx.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/muskox.weswapx.com/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
-    root /var/www/muskox/public;
+    root /var/www/muskox/releases/RELEASE_ID;
     index index.html;
     server_tokens off;
     access_log /var/log/nginx/muskox.access.log;
@@ -22,6 +21,13 @@ server {
     add_header X-Content-Type-Options nosniff always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
     add_header X-Frame-Options DENY always;
-    location / { try_files $uri $uri/ =404; }
+    gzip_static on;
+    gzip_vary on;
+    gzip_proxied any;
+    location = /healthz { default_type text/plain; return 200 "muskox-ok\n"; }
+    location ^~ /.well-known/acme-challenge/ { root /var/www/muskox/acme; try_files $uri =404; }
     location ~ /\. { deny all; }
+    location /_next/static/ { expires 365d; try_files $uri =404; }
+    location ~* \.(webp|mp3)$ { expires 1d; try_files $uri =404; }
+    location / { expires -1; try_files $uri $uri/ =404; }
 }

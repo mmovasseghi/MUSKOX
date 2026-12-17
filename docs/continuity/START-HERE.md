@@ -4,7 +4,7 @@ Last checkpoint: 2026-12-17. This is a durable, sanitized reconstruction of the 
 
 ## Redesign branch — 2026-12-17
 
-On `redesign/arctic-v3`, start with the Next.js app in [app/page.tsx](../../app/page.tsx) and the current README. V4 succeeds the V3 preview. Check STATE.md for the latest verification. The V2 deployment pointer below describes the original domain. No cutover took place.
+On `redesign/arctic-v3`, start with the Next.js app in [app/page.tsx](../../app/page.tsx) and the current README. V4 succeeds the V3 preview. Check STATE.md for the latest verification. The production cutover to https://muskox.weswapx.com/ is recorded in entry 032. The V2 deployment pointer below is historical.
 
 ## Read order
 - [AGENTS.md](../../AGENTS.md): mandatory workflow and recording policy.
@@ -12,8 +12,8 @@ On `redesign/arctic-v3`, start with the Next.js app in [app/page.tsx](../../app/
 - [HISTORY.md](HISTORY.md): chronological decisions, user requests and prior responses.
 - [STATE.md](STATE.md): verified implementation and blockers.
 - [ASSETS.md](ASSETS.md): artifact inventory, references and recovery status.
-- [index.html](../../index.html): current runnable prototype.
-- [Nginx template](../../deploy/nginx.conf.example): staged, not active.
+- [index.html](../../index.html): historical prototype.
+- [Nginx template](../../deploy/nginx.conf.example): example for static builds.
 
 ## New chat prompt (copy)
 «من سینا، صاحب پروژه MUSKOX هستم. با اتصال GitHub ابتدا فایل AGENTS.md و تمام فایل‌های docs/continuity در مخزن mmovasseghi/MUSKOX را بخوان؛ سپس در SentinelX کانتکست sxc_E01WZ3F7 را بازیابی کن. وضعیت واقعی را دوباره بررسی کن و از همان نقطه ادامه بده. هر پرامپت، پاسخ، تصمیم، نتیجه، لینک و فایل جدید را طبق پروتکل آرشیو ثبت کن. به هیچ عنوان به WeSwapX آسیب نزن. هیچ اطلاعات حساسی را در مخزن عمومی منتشر نکن.»

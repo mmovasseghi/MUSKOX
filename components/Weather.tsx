@@ -58,8 +58,11 @@ export function Weather({stage}:{stage:RefObject<number>}){
           if(chapter==4.||chapter==0.)strength*=.16;
           if(gust+strength<.003)discard;
           vec2 dir=vec2(cos(a),sin(a));
-          float mist=fog((q+vec2(t*.056,0.))*vec2(5.,18.)+vec2(0.,t*.13));
-          float drift=strength*smoothstep(.33,.77,mist);
+          float drift=0.;
+          if(strength>.001){
+            float mist=fog((q+vec2(t*.056,0.))*vec2(5.,18.)+vec2(0.,t*.13));
+            drift=strength*smoothstep(.33,.77,mist);
+          }
           vec3 shade=vec3(.47,.74,.96);
           if(chapter==1.)shade=vec3(.37,.72,1.);
           if(chapter==3.)shade=vec3(.34,.87,.89);

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { useFrame } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { Flare } from "./Flare";
 import { Wordmark } from "./Wordmark";
@@ -13,8 +12,22 @@ const smooth=THREE.MathUtils.smoothstep;
 const blue="#42c5ff", amber="#ffa24c";
 
 export function Signature({stage}:Shot){
-  const map=useTexture("/mark.webp");
-  map.colorSpace=THREE.SRGBColorSpace;
+  // Use the same decoded pixels as the header. Avoid a second loader and
+  // a suspended canvas while the crest is being fetched on mobile.
+  const gl=useThree(state=>state.gl);
+  const map=useMemo(()=>{
+    const image=document.querySelector<HTMLImageElement>(".brand img")!;
+    const texture=new THREE.Texture(image);
+    texture.colorSpace=THREE.SRGBColorSpace;
+    return texture;
+  },[]);
+  useEffect(()=>{
+    const image=map.image as HTMLImageElement;
+    function upload(){map.needsUpdate=true;gl.initTexture(map);}
+    if(image.complete&&image.naturalWidth)upload();
+    else image.addEventListener("load",upload,{once:true});
+    return ()=>{image.removeEventListener("load",upload);map.dispose();};
+  },[map,gl]);
   const mat=useRef<THREE.ShaderMaterial>(null!);
   const uniforms=useMemo(()=>({emblem:{value:map},time:{value:0},opening:{value:0}}),[map]);
   const rays=useRef<THREE.Group>(null!);
@@ -29,8 +42,8 @@ export function Signature({stage}:Shot){
   });
   return <>
     <group position={[0,0,-.6]}><Flare width={8.1} height={5} color="#227dde"/></group>
-    <mesh>
-      <planeGeometry args={[5.48,2.99,190,104]}/>
+    <mesh frustumCulled={false}>
+      <planeGeometry args={[5.48,2.99,80,44]}/>
       <shaderMaterial ref={mat} transparent depthWrite={false} uniforms={uniforms} vertexShader={crestVertex} fragmentShader={crestFragment}/>
     </mesh>
     <group ref={rays} position={[0,0,.27]}>

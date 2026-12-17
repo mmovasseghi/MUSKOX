@@ -1,5 +1,5 @@
 "use client";
-import { memo, Component, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
+import { memo, useEffect, useMemo, useRef, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
@@ -12,14 +12,7 @@ import { Starlight } from "./Starlight";
 import { beat as audioBeat } from "./score";
 import { Drift } from "./Drift";
 
-type Props = {stage: RefObject<number>, onFailure:()=>void};
-class Guard extends Component<{children:ReactNode,fail:()=>void},{error:boolean}> {
-  state={error:false};
-  static getDerivedStateFromError(){return {error:true};}
-  componentDidCatch(){this.props.fail();}
-  render(){return this.state.error?null:this.props.children;}
-}
-
+type Props = {stage: RefObject<number>, onFailure:()=>void, onReady:()=>void};
 function Flurry({mobile,stage}:{mobile:boolean,stage:RefObject<number>}) {
   const snow=useMemo(()=>{
     const count=mobile?420:1170;
@@ -63,6 +56,7 @@ function Flurry({mobile,stage}:{mobile:boolean,stage:RefObject<number>}) {
           fog=0.;
           // Individual translucent puffs disperse downwind on each breath.
           if(gl_VertexID<72) {
+            if(arrival<=0.){gl_Position=vec4(2.,2.,0.,1.);return;}
             fog=1.;
             float age=fract(t/6.+position.x*.27);
             float side=mod(float(gl_VertexID),2.)*2.-1.;
@@ -85,15 +79,39 @@ function Flurry({mobile,stage}:{mobile:boolean,stage:RefObject<number>}) {
   </points>;
 }
 
-function Scene({stage,onFailure}: Props) {
-  const {size,gl}=useThree();
+function Scene({stage,onFailure,onReady}: Props) {
+  const {size,gl,scene,camera}=useThree();
+  useEffect(()=>{
+    let disposed=false;
+    const frame=requestAnimationFrame(async()=>{
+      try{
+        await gl.compileAsync(scene,camera);
+        if(disposed)return;
+        // Compile alone leaves buffer uploads until the first swipe.
+        const hidden:THREE.Object3D[]=[];
+        const rect=gl.getScissor(new THREE.Vector4()), scissor=gl.getScissorTest();
+        scene.traverse(obj=>{if(!obj.visible){hidden.push(obj);obj.visible=true;}});
+        try{
+          gl.setScissor(0,0,1,1);
+          gl.setScissorTest(true);
+          gl.render(scene,camera);
+        }finally{
+          hidden.forEach(obj=>{obj.visible=false;});
+          gl.setScissor(rect);
+          gl.setScissorTest(scissor);
+        }
+        requestAnimationFrame(()=>{if(!disposed)onReady();});
+      }catch{if(!disposed)onFailure();}
+    });
+    return ()=>{disposed=true;cancelAnimationFrame(frame);};
+  },[gl,scene,camera,onReady,onFailure]);
   const mobile=size.width<=size.height;
   const frameStats=useRef({samples:0,elapsed:0,fast:0});
   const rig=useRef<THREE.Group>(null!);
   const aim=useRef(new THREE.Vector2());
   const tilt=useMemo(()=>new THREE.Vector2(),[]);
   useEffect(()=>{
-    const move=(e:PointerEvent)=>aim.current.set(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5);
+    const move=(e:PointerEvent)=>{if(e.pointerType!=="touch")aim.current.set(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5);};
     const canvas=gl.domElement;
     canvas.addEventListener("webglcontextlost",onFailure);
     window.addEventListener("pointermove",move);
@@ -105,12 +123,12 @@ function Scene({stage,onFailure}: Props) {
     if(dt<.25 && !document.hidden){
       stats.samples++;
       stats.elapsed+=dt;
-      if(stats.elapsed>2.5){
+      if(stats.elapsed>1.2){
         const dpr=gl.getPixelRatio(),fps=stats.samples/stats.elapsed;
         // Vary pixel density only. All passes and motion remain intact.
-        const min=mobile?1.15:1, max=mobile?1.75:1.55;
+        const min=mobile?.85:1, max=mobile?1.5:1.55;
         stats.fast=fps>56?stats.fast+1:0;
-        if(fps<42&&dpr>min)setDpr(Math.max(min,dpr-.15));
+        if(fps<46&&dpr>min)setDpr(Math.max(min,dpr-.2));
         else if(stats.fast>=3&&dpr<max&&dpr<window.devicePixelRatio){
           setDpr(Math.min(max,window.devicePixelRatio,dpr+.1));
           stats.fast=0;
@@ -135,8 +153,7 @@ function Scene({stage,onFailure}: Props) {
     group.scale.setScalar(scale);
     group.rotation.set(.09*tilt.y+(mobile?.11:0),-Math.atan(x/8)+.12*tilt.x,.015*Math.sin(t*.72));
     group.children.forEach((obj,k)=>{
-      const shot=k+2;
-      obj.visible=shot===i;
+      obj.visible=k+2===i||(k===0&&i===6);
       if(!obj.visible) return;
       const inFrame=1-THREE.MathUtils.smoothstep(Math.abs(d),.33,.5);
       const enter=Math.max(0,-d*2),exit=Math.max(0,d*2);
@@ -162,7 +179,6 @@ function Scene({stage,onFailure}: Props) {
       <group><Ascent stage={stage}/></group>
       <group><Exchange stage={stage}/></group>
       <group><Vault stage={stage}/></group>
-      <group><Signature stage={stage}/></group>
     </group>
     <Instinct stage={stage} tilt={tilt} mobile={mobile}/>
     <Drift stage={stage} mobile={mobile}/>
@@ -174,11 +190,9 @@ function Scene({stage,onFailure}: Props) {
 
 function World(props:Props){
   const touch=useMemo(()=>navigator.maxTouchPoints>0,[]);
-  return <Guard fail={props.onFailure}>
-    <Canvas camera={{position:[0,0,8],fov:42}} dpr={touch?[1.25,1.5]:[1,1.55]} gl={{alpha:true,antialias:!touch,powerPreference:"high-performance"}}>
+  return <Canvas camera={{position:[0,0,8],fov:42}} dpr={touch?[1,1.15]:[1,1.55]} gl={{alpha:true,antialias:!touch,powerPreference:"high-performance"}}>
       <Scene {...props}/>
-    </Canvas>
-  </Guard>;
+    </Canvas>;
 }
 
 export default memo(World);

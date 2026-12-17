@@ -2,6 +2,28 @@
 :root{color-scheme:dark;--ice:#a5e3ff;--pad:4.3vw;--rim:5vh}
 html{background:#03101e;scrollbar-width:none;scroll-snap-type:y mandatory}
 html::-webkit-scrollbar{display:none}
+.paged main{touch-action:pan-x pinch-zoom}
+.paged{overscroll-behavior-y:none}
+.loader{
+ position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column;
+ background:radial-gradient(ellipse at 50% 44%,#12385a 0%,#071a31 35%,#020915 81%);
+ color:#edfaff;touch-action:pinch-zoom
+}
+.ice-ring{position:relative;display:grid;place-items:center;width:clamp(140px,34vw,190px);aspect-ratio:1}
+.ice-ring img{width:82%;height:auto;animation:crestBreathe 2.3s ease-in-out infinite alternate}
+.ice-ring:before,.ice-ring:after{
+ content:"";position:absolute;inset:0;border:1px solid #92d8ff26;border-radius:50%;
+ border-top-color:#94e6ff;border-right-color:#40aafa78;animation:orbit 2.6s linear infinite
+}
+.ice-ring:after{inset:6%;border-top-color:#e2faff;animation:orbit 1.75s linear infinite reverse}
+.loader strong{margin:1.7rem 0 1.2rem;font:700 13px/1.4 system-ui;letter-spacing:.54em;padding-left:.54em}
+.loader span{width:134px;height:2px;background:#6eaccc30;overflow:hidden}
+.loader span:before{content:"";display:block;height:100%;background:linear-gradient(90deg,transparent,#acffff,transparent);animation:scan 1.4s ease-in-out infinite}
+@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes orbit{to{transform:rotate(1turn)}}
+@keyframes crestBreathe{from{transform:scale(.91);opacity:.74}to{transform:scale(1);opacity:1}}
+.site:not([inert]) .world{animation:arrival .46s ease-out}
+@keyframes arrival{from{opacity:.24}to{opacity:1}}
 body,h1,h2,p{margin:0}
 body{color:#f6fbff;font:500 1rem/1.5 "Manrope Variable","Vazirmatn Variable",sans-serif}
 button,input,a{font:inherit;color:inherit}
@@ -23,7 +45,7 @@ button:disabled{cursor:default;opacity:.58}
 .aurora,.vault{object-position:70% 50%}
 .engine{background:radial-gradient(ellipse at 70% 50%,#177dab 0%,#092740 24%,transparent 48%),linear-gradient(150deg,#061223 26%,#123752 43%,#030714 69%,#462518)}
 .horizon{object-position:70% center;filter:hue-rotate(39deg) brightness(.76)}
-.exposure{opacity:0;mask-image:linear-gradient(transparent,black 30%,black 70%,transparent);background:radial-gradient(ellipse at var(--x,70%) 46%,#f1fbff 1%,#92e2ffbb 20%,#66b0e84f 50%,#07193444);mix-blend-mode:screen}
+.exposure{opacity:0;left:-25%;width:150%;will-change:transform,opacity;background:radial-gradient(ellipse 48% 52% at 50% 46%,#f1fbff 1%,#92e2ffbb 20%,#66b0e84f 50%,transparent)}
 .shade{background:linear-gradient(180deg,#010c1b85,transparent 24%,transparent 66%,#010b19c9),linear-gradient(90deg,#020c1c76 0%,#03101e2b 37%,transparent 60%),linear-gradient(-90deg,#04132350,transparent 14%);transition:background-color .65s}
 .site:not([data-chapter="0"]) .shade{background-color:#020b1d14}
 .site:not([data-chapter="0"]) .shade:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#011022e0,#01102280 32%,transparent 62%)}
@@ -61,7 +83,7 @@ main{position:relative;z-index:1;overflow-x:clip}
 section{min-height:100vh;min-height:100dvh;scroll-snap-align:start;display:flex;align-items:center;outline:none;padding:16svh 8.1vw;pointer-events:none}
 .opening,.chapter{pointer-events:auto}
 section.is-near :is(.opening,.chapter){will-change:opacity,transform}
-.chapter h2{filter:drop-shadow(0 4px 20px #00132355)}
+.chapter h2{text-shadow:0 4px 20px #00132355}
 .chapter p,.chapter small{text-shadow:0 1px 6px #001327}
 @media(prefers-reduced-motion:no-preference){section{scroll-snap-stop:always}}
 .eyebrow{gap:20px;letter-spacing:.39em;font-size:clamp(.76rem,.92vw,1rem);color:#d3edff}
@@ -317,6 +339,10 @@ div.guide{display:flex;flex-direction:column;max-height:min(88dvh,690px);padding
 @media(max-aspect-ratio:2/3){
  h1{background-image:linear-gradient(175deg,#fffffffa 18%,#f3f9ffdf 56%,#c3d8eedd 100%),url(/glacier-portrait.webp)}
  dialog.chapters{background-image:linear-gradient(95deg,#02101afc,#041b30ac),url(/glacier-portrait.webp)}
+}
+@media(pointer:coarse){
+ .plate{backface-visibility:hidden}
+ .ask{backdrop-filter:none;background:#112b43e6}
 }
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

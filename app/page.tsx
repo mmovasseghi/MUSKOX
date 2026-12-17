@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Component, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { gsap } from "gsap";
 import { ids, stories, type Language } from "../lib/story";
@@ -10,6 +10,13 @@ import Guide, { Spark } from "../components/Guide";
 
 const World = dynamic(() => import("../components/World"), {ssr:false});
 const QuietOx = dynamic(() => import("../components/QuietOx"), {ssr:false});
+class Guard extends Component<{children:ReactNode,fail:()=>void},{error:boolean}> {
+  state={error:false};
+  static getDerivedStateFromError(){return {error:true};}
+  componentDidCatch(){this.props.fail();}
+  render(){return this.state.error?null:this.props.children;}
+}
+
 const num = (i:number) => String(i+1).padStart(2,"0");
 
 export default function Page() {
@@ -18,6 +25,11 @@ export default function Page() {
   const [panel,setPanel] = useState<"chapters" | "guide" | null>(null);
   const [reduced,setReduced] = useState(true);
   const [gpu,setGpu] = useState(false);
+  const [prepared,setPrepared] = useState(false);
+  const [painted,setPainted] = useState(false);
+  const [entered,setEntered] = useState(false);
+  const ready=useCallback(()=>setPainted(true),[]);
+  const fallback=useCallback(()=>{setGpu(false);setPainted(true);},[]);
   const stage = useRef(0);
   const modal = useRef<HTMLDialogElement>(null);
   const fa = lang === "fa", story = stories[lang];
@@ -25,20 +37,64 @@ export default function Page() {
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const motion = () => setReduced(media.matches);
-    motion();
+    const motion = () => {setReduced(media.matches);if(media.matches)ready();};
     media.addEventListener("change",motion);
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("webgl2");
     setGpu(Boolean(context));
+    setReduced(media.matches);
+    if(!context||media.matches){
+      const stills=["ascent","exchange","library"].map(name=>{
+        const image=new Image();
+        image.src="/"+name+".webp";
+        return image.decode();
+      });
+      void Promise.allSettled(stills).then(ready);
+    }
     context?.getExtension("WEBGL_lose_context")?.loseContext();
     return () => media.removeEventListener("change",motion);
+  },[ready]);
+  useEffect(()=>{
+    let cancelled=false;
+    const plates=Array.from(document.querySelectorAll<HTMLImageElement>("img.plate,.brand img"));
+    const fonts=[
+      document.fonts.load('400 40px Anton','MUSKOX'),
+      document.fonts.load('600 16px "Manrope Variable"','Build'),
+      document.fonts.load('400 40px Lalezar','ماسک آکس'),
+      document.fonts.load('500 16px "Vazirmatn Variable"','فارسی FA')
+    ];
+    const images=plates.map(async image=>{
+      try{await image.decode();}
+      catch{
+        if(image.closest("picture")){
+          image.previousElementSibling?.removeAttribute("srcset");
+          await image.decode();
+        }
+      }
+    });
+    Promise.allSettled([...images,...fonts]).then(()=>{if(!cancelled)setPrepared(true);});
+    // A dropped resource or GPU initialization must never lock out navigation.
+    return ()=>{cancelled=true;};
   },[]);
+  useEffect(()=>{
+    if(entered)return;
+    const timer=window.setTimeout(()=>setEntered(true),12000);
+    return ()=>clearTimeout(timer);
+  },[entered]);
+  useEffect(()=>{
+    if(!prepared||!painted)return;
+    const id=requestAnimationFrame(()=>setEntered(true));
+    return ()=>cancelAnimationFrame(id);
+  },[prepared,painted]);
   useEffect(() => {
     const stop = directScroll(stage, reduced, setIndex);
-    const intro = !reduced && window.scrollY < 10 ? gsap.from(".opening > *",{y:22,opacity:0,duration:1.05,stagger:.12,ease:"power3.out",clearProps:"all"}) : null;
-    return () => { stop(); intro?.revert(); };
+    return stop;
   },[reduced]);
+  useEffect(()=>{
+    if(!entered||reduced||window.scrollY>=10)return;
+    const intro=gsap.from(".opening > *",{y:22,opacity:0,duration:.78,stagger:.09,ease:"power3.out",clearProps:"all"});
+    return ()=>{intro.revert();};
+  },[entered,reduced]);
   useEffect(()=>{
     if (panel) modal.current?.showModal();
     else modal.current?.close();
@@ -47,12 +103,17 @@ export default function Page() {
     modal.current?.close();
     setPanel(null);
     const target = document.getElementById(ids[i])!;
-    target.scrollIntoView({behavior:reduced?"instant":"smooth"});
+    target.scrollIntoView({behavior:reduced||document.documentElement.classList.contains("paged")?"instant":"smooth"});
     target.focus({preventScroll:true});
   }
   const menu = fa?"فصل‌ها":"Menu";
   const ask = fa?"از ماسک آکس بپرس":"Ask MUSKOX";
-  return <div className={fa?"site fa":"site"} data-chapter={index}>
+  return <>
+    {!entered && <div className="loader" role="status" aria-label="Loading MUSKOX">
+      <div className="ice-ring"><img src="/mark.webp" width="1280" height="698" alt="" fetchPriority="high"/></div>
+      <strong>MUSKOX</strong><span/>
+    </div>}
+    <div className={fa?"site fa":"site"} data-chapter={index} inert={!entered}>
     <div className="world" aria-hidden>
       {["muskox","instinct","glacier","aurora","engine","vault","horizon"].map((name,i)=>
         name==="engine" || name==="instinct" ? <div key={name} className={"plate "+name}/> :
@@ -62,7 +123,8 @@ export default function Page() {
             decoding="async" fetchPriority={i===0?"high":"low"}/>
         </picture> )}
       <div className="shade"/>
-      {gpu && !reduced ? <World stage={stage} onFailure={()=>setGpu(false)}/> : <div className="lite">
+      {gpu && !reduced && <Guard fail={fallback}><World stage={stage} onFailure={fallback} onReady={ready}/></Guard>}
+      {(!gpu||reduced||!painted) && <div className="lite">
         {index===1 && <QuietOx/>}
         {[2,6].includes(index) && <img src="/mark.webp" alt=""/>}
         {index>=3 && index<=5 && <img className="still" src={"/"+["ascent","exchange","library"][index-3]+".webp"} alt=""/>}
@@ -118,5 +180,5 @@ export default function Page() {
       {panel==="chapters" ? <nav dir={dir}>{story.map(([label],i)=><button key={i} onClick={()=>jump(i)} aria-current={index===i}><small>{num(i)}</small>{label}</button>)}</nav>
       : panel==="guide" && <Guide lang={lang} jump={jump}/>}
     </dialog>
-  </div>;
+  </div></>;
 }

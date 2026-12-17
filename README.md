@@ -2,7 +2,7 @@
 
 BUILD · CREATE · GROW
 
-Independent cinematic personal website for Mohammad Sina Movasseghi Nezhad. **Current live website:** cinematic open-Arctic V2 published at https://muskox.movasseghistore.com/ . Its tracked source is [experience/v2](experience/v2/) (HTML/CSS/custom Three.js 3D world, sculpted musk ox, original logo extrusion, scroll choreography and moving 2D fallback). This remains an artistic iteration, not owner-approved final photorealism. The repository's root index.html is the LEGACY prototype: do not redeploy that file over V2.
+Independent cinematic personal website for Mohammad Sina Movasseghi Nezhad. The public site is [MUSKOX](https://muskox.weswapx.com/). It uses the static export of the Next.js application. The legacy HTML and V2 remain in Git as historical references.
 
 ## Arctic V4 on this branch
 
@@ -16,7 +16,9 @@ Set `NEXT_PUBLIC_SINA_EMAIL` and `NEXT_PUBLIC_SINA_PHONE` (Iranian local format)
 
 For a static build in PowerShell, run `$env:MUSKOX_STATIC="1"; npm run build`. Publish only the contents of `out/` at the root of a dedicated site. Include `_next/` and serve MP3 with byte ranges. Clear the variable and rebuild to return to the Next.js server.
 
-Deploy the Next.js app as a separate preview on Vercel. The shared static server is for V2 only.
+Run `python deploy/package.py` locally after export to create a private ZIP with font licenses and precompressed text assets. The [Nginx example](deploy/nginx.conf.example) assumes gzip_static support and a unique release directory. Vercel previews remain separate.
+
+The opening screen waits for responsive images, both languages’ fonts and scene preparation, with a 12-second escape after hydration if a resource stalls. Touch navigation follows a single drag and snaps one chapter on release. Oversized content and reduced motion use native scrolling.
 
 ## Ask MUSKOX
 

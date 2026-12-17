@@ -11,6 +11,9 @@ export function Instinct({stage,mobile,tilt}:Props){
   const root=useRef<THREE.Group>(null!);
   const ice=useRef<THREE.Points>(null!);
   const skull=useRef<THREE.Group>(null!);
+  const strands=useRef<THREE.LineSegments>(null!);
+  const eyes=useRef<THREE.Group>(null!);
+  const breath=useRef<THREE.Group>(null!);
   const corona=useRef<THREE.Mesh>(null!);
   const model=useMemo(()=>sculpt(mobile),[mobile]);
   const shaders=useMemo(()=>{
@@ -52,7 +55,13 @@ export function Instinct({stage,mobile,tilt}:Props){
     anchor.rotation.set(mobile?.156:0,-Math.atan(anchor.position.x/8),0,"YXZ");
     const head=skull.current;
     const bow=Math.pow(.5+.5*Math.cos((t-1.7)*Math.PI/3),9);
-    ice.current.visible=Math.abs(cut)>.008;
+    // These shaders are fully transparent past their respective fade ends.
+    const distance=Math.abs(cut);
+    strands.current.visible=distance<.32;
+    eyes.current.visible=distance<.43;
+    breath.current.visible=distance<.36;
+    corona.current.visible=distance<.74;
+    ice.current.visible=distance>.008 && distance<.98;
     head.position.y=.065*inhale+.075-.13*bow;
     head.scale.setScalar(1+.025*inhale);
     head.rotation.set(tilt.y*.16+.066*inhale+.115*bow+.41*Math.max(0,-cut),
@@ -71,16 +80,16 @@ export function Instinct({stage,mobile,tilt}:Props){
     <points frustumCulled={false} geometry={model.motes} material={shaders.dust} renderOrder={1}/>
     <group ref={skull}>
       <points ref={ice} frustumCulled={false} geometry={model.frost} material={shaders.frost} renderOrder={1}/>
-      <lineSegments geometry={model.hairs} material={shaders.hair} renderOrder={1}/>
+      <lineSegments ref={strands} geometry={model.hairs} material={shaders.hair} renderOrder={1}/>
       <mesh frustumCulled={false} geometry={model.body} material={shaders.body} renderOrder={-2}/>
-      {[-1,1].map(side=><group key={side}>
-        <mesh material={shaders.eye} renderOrder={2} position={[.766*side,.22,.947]} rotation={[0,.32*side,.29*side]}>
+      <group ref={eyes}>{[-1,1].map(side=>
+        <mesh key={side} material={shaders.eye} renderOrder={2} position={[.766*side,.22,.947]} rotation={[0,.32*side,.29*side]}>
           <planeGeometry args={[1.06,.746]}/>
-        </mesh>
-        <mesh material={shaders.breath} renderOrder={2} position={[.38*side,-.886,1.82]}>
+        </mesh>)}</group>
+      <group ref={breath}>{[-1,1].map(side=>
+        <mesh key={side} material={shaders.breath} renderOrder={2} position={[.38*side,-.886,1.82]}>
           <planeGeometry args={[2.4,3.12]}/>
-        </mesh>
-      </group>)}
+        </mesh>)}</group>
     </group>
   </group>;
 }

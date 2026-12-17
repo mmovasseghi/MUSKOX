@@ -1,13 +1,12 @@
 // The face is sampled from the owner's RGBA, including every inner cut.
-// Shallow relief follows its original luminance instead of a polygon trace.
+// The raised ridge uses mesh UVs, avoiding vertex-stage mipmap sampling.
 export const crestVertex=`
-uniform sampler2D emblem;
 varying vec2 coords;
 void main(){
   coords=uv;
-  vec4 tex=textureLod(emblem,uv,5.);
   vec3 p=position;
-  p.z+=.078*tex.b*tex.a+.16*(1.-abs(uv.x-.5)*2.);
+  float ridge=1.-abs(uv.x-.5)*2.;
+  p.z+=.16*ridge+.078*sin(uv.y*3.141593)*sin(6.283185*ridge);
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
 }`;
 export const crestFragment=`
