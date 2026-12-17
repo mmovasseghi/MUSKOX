@@ -8,6 +8,7 @@ import Sound from "../components/Sound";
 import Guide, { Spark } from "../components/Guide";
 
 const World = dynamic(() => import("../components/World"), {ssr:false});
+const QuietOx = dynamic(() => import("../components/QuietOx"), {ssr:false});
 const num = (i:number) => String(i+1).padStart(2,"0");
 
 export default function Page() {
@@ -52,12 +53,13 @@ export default function Page() {
   const ask = fa?"از ماسک‌آکس بپرس":"Ask MUSKOX";
   return <div className={fa?"site fa":"site"} data-chapter={index}>
     <div className="world" aria-hidden>
-      {["muskox","summit","glacier","aurora","engine","vault","horizon"].map((name,i)=>
-        name==="engine" ? <div key={name} className="plate engine"/> :
+      {["muskox","instinct","glacier","aurora","engine","vault","horizon"].map((name,i)=>
+        name==="engine" || name==="instinct" ? <div key={name} className={"plate "+name}/> :
         <img key={name} className={"plate "+(i===0?"portrait":name)} src={"/"+(i===6?"aurora":name)+".webp"} alt=""
-          fetchPriority={i===0?"high":i===1?"auto":"low"}/> )}
+          fetchPriority={i===0?"high":"low"}/> )}
       <div className="shade"/>
       {gpu && !reduced ? <World stage={stage} onFailure={()=>setGpu(false)}/> : <div className="lite">
+        {index===1 && <QuietOx/>}
         {[2,6].includes(index) && <img src="/mark.webp" alt=""/>}
         {index>=3 && index<=5 && <img className="still" src={"/"+["ascent","exchange","stones"][index-3]+".webp"} alt=""/>}
       </div>}

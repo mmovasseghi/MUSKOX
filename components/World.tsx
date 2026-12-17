@@ -5,6 +5,7 @@ import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import { Signature, Ascent, Exchange, Vault } from "./Artifacts";
 import { Weather } from "./Weather";
+import { Instinct } from "./Instinct";
 import { Drift } from "./Drift";
 
 type Props = {stage: RefObject<number>, onFailure:()=>void};
@@ -22,34 +23,33 @@ function Flurry({mobile,stage}:{mobile:boolean,stage:RefObject<number>}) {
     return new THREE.BufferGeometry().setAttribute("position",new THREE.BufferAttribute(attrs,3));
   },[mobile]);
   const material=useRef<THREE.ShaderMaterial>(null!);
-  const uniforms=useMemo(()=>({t:{value:0},px:{value:1},arrival:{value:1},rush:{value:0},summit:{value:0},muzzle:{value:new THREE.Vector2()},span:{value:1}}),[]);
+  const uniforms=useMemo(()=>({t:{value:0},px:{value:1},arrival:{value:1},rush:{value:0},muzzle:{value:new THREE.Vector2()},span:{value:1}}),[]);
   useFrame(({clock,gl,size})=>{
     const shader=material.current.uniforms;
     shader.t.value=clock.elapsedTime;
     shader.px.value=gl.getPixelRatio();
-    const s=stage.current, summit=s>.5;
+    const s=stage.current;
     shader.rush.value=Math.sin(Math.PI*s)**4;
-    shader.arrival.value=1-THREE.MathUtils.smoothstep(Math.min(s,Math.abs(s-1)),0,.35);
-    shader.summit.value=summit?1:0;
-    const frameH=size.height*(mobile?(summit?.67:.69):1);
+    shader.arrival.value=1-THREE.MathUtils.smoothstep(s,0,.35);
+    const frameH=size.height*(mobile?.69:1);
     const h=Math.max(frameH,size.width*941/1672), w=h*1672/941;
-    const align=summit?(mobile?.62:.53):(mobile?.76:size.width/size.height<=1.4?.37:.4);
-    const x=(size.width-w)*align+w*(summit?.567:.636);
-    const y=(frameH-h)*(summit?.39:mobile?.42:.46)+h*(summit?.409:.656);
+    const align=mobile?.76:size.width/size.height<=1.4?.37:.4;
+    const x=(size.width-w)*align+w*.636;
+    const y=(frameH-h)*(mobile?.42:.46)+h*.656;
     shader.muzzle.value.set(x/size.width,1-y/size.height);
     shader.span.value=Math.min(size.width,size.height)*gl.getPixelRatio();
   });
   return <points renderOrder={6} geometry={snow} frustumCulled={false}>
     <shaderMaterial ref={material} transparent depthWrite={false} depthTest={false} uniforms={uniforms}
       vertexShader={`
-        uniform float t, px, arrival, span, rush, summit;
+        uniform float t, px, arrival, span, rush;
         uniform vec2 muzzle;
         varying float fog;
         varying float strength;
         void main(){
           float depth=pow(position.z,4.);
           float speed=.022+.1*depth;
-          vec2 drift=vec2(-1.4-1.7*summit*arrival,-.96+.43*summit*arrival)*t*speed;
+          vec2 drift=vec2(-1.4,-.96)*t*speed;
           drift.x+=.014*sin(t*1.1+position.y*50.);
           gl_Position=vec4((fract(position.xy+drift)-.5)*2.1,0.,1.);
           gl_PointSize=px*(1.3+11.*depth)*(1.+rush*1.8);
@@ -61,11 +61,11 @@ function Flurry({mobile,stage}:{mobile:boolean,stage:RefObject<number>}) {
             float age=fract(t*.236+position.x*.27);
             float side=mod(float(gl_VertexID),2.)*2.-1.;
             vec2 turbulence=vec2(sin(t*2.+position.z*140.),cos(t*1.6+position.y*50.));
-            vec2 pos=muzzle+vec2(side*mix(.034,.009,summit),-.012);
+            vec2 pos=muzzle+vec2(side*.034,-.012);
             pos+=vec2(-.18*age,-.17*age+.205*age*age)+turbulence*age*.047;
             gl_Position=vec4(pos*2.-1.,0.,1.);
             gl_PointSize=span*(.026+.26*age)*(.7+.5*position.z);
-            strength=arrival*(.031+summit*.006)*smoothstep(.0,.18,age)*(1.-smoothstep(.2,.76,age));
+            strength=arrival*.031*smoothstep(.0,.18,age)*(1.-smoothstep(.2,.76,age));
           }
         }`}
       fragmentShader={`
@@ -101,8 +101,8 @@ function Scene({stage,onFailure}: Props) {
       stats.elapsed+=dt;
       if(stats.elapsed>3){
         const dpr=gl.getPixelRatio();
-        if(stats.samples/stats.elapsed<33 && dpr>.81){
-          setDpr(Math.max(.8,dpr-.25));
+        if(stats.samples/stats.elapsed<33 && dpr>1.01){
+          setDpr(Math.max(1,dpr-.25));
         }
         stats.samples=stats.elapsed=0;
       }
@@ -150,6 +150,7 @@ function Scene({stage,onFailure}: Props) {
       <group><Vault stage={stage}/></group>
       <group><Signature stage={stage}/></group>
     </group>
+    <Instinct stage={stage} tilt={tilt} mobile={mobile}/>
     <Drift stage={stage} mobile={mobile}/>
     <Weather stage={stage}/>
     <Flurry mobile={mobile} stage={stage}/>

@@ -17,7 +17,7 @@ function turbulence(){
 }
 
 // Lens-space spindrift. Each cut traverses a different axis, lit by the
-// sunrise, aurora or reactor. In the settled shot the fog hugs the ground.
+// winter sky, aurora or reactor. In the settled shot the fog hugs the ground.
 export function Weather({stage}:{stage:RefObject<number>}){
   const ref=useRef<THREE.ShaderMaterial>(null!);
   const values=useMemo(()=>({noiseMap:{value:turbulence()},s:{value:0},t:{value:0},aspect:{value:1}}),[]);
@@ -61,14 +61,14 @@ export function Weather({stage}:{stage:RefObject<number>}){
           float mist=fog((q+vec2(t*.056,0.))*vec2(5.,18.)+vec2(0.,t*.13));
           float drift=strength*smoothstep(.33,.77,mist);
           vec3 shade=vec3(.47,.74,.96);
-          if(chapter==1.)shade=vec3(1.,.8,.62);
+          if(chapter==1.)shade=vec3(.37,.72,1.);
           if(chapter==3.)shade=vec3(.34,.87,.89);
           vec2 sweep=(v-.5)*vec2(aspect,1.);
           vec2 x=vec2(dot(sweep,dir),dot(sweep,vec2(-dir.y,dir.x)));
           float f=fog(vec2(x.x*4.-p*9.,x.y*5.)+vec2(0.,t*.29));
           float light=1.-smoothstep(0.,.85,abs(x.x-p*3.+.6*(f-.5)));
           vec3 ice=mix(vec3(.085,.23,.39),vec3(.69,.92,1.),smoothstep(.19,.88,f));
-          if(a<3.)ice+=vec3(.41,.16,.03)*light;
+          if(a<3.)ice+=vec3(.05,.16,.32)*light;
           else if(a<7.)ice+=vec3(.0,.23,.14)*light;
           // A rising curtain of light follows the ascent. The next cut
           // follows two crossing spectral bands into the vault.
