@@ -29,3 +29,7 @@ The owner strongly rejected the previously deployed website as visually weak, to
 ## V4 motion direction — 2026-12-17
 
 Sina rejected the V3 point portrait, stepped crest, helix, wire globe and two point prisms in five screenshots. He wants much stronger cinematic motion both inside these scenes and across scroll boundaries. Retain the exact original mark and the bilingual site. The sunrise, cloud staircase, mechanical exchange and crystal cavern are implementation choices for review. Owner approval is pending.
+
+## Instinct revision — 2026-12-17
+
+Sina rejected the photographic backdrop for the second chapter. He referenced the old particle head for direction and wants a closer likeness, higher visual quality and stronger cinematic animation. Scope is the second chapter. The luminous sculpted head, animated strands and blue mist are implementation choices pending review.

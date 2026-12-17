@@ -93,3 +93,22 @@ bae6e1548bfd99109ec08e9c5d7136a58775a475cf0e1bc820ef9fc5fbcf1097  public/stones.
 d915b9059c44eb55a60f481ae8aa1cd26dfce13b9155f022cf44dff331f77758  public/summit.webp
 a907ca2399f2458c817579a8cccdb90cb8b9be7506ed176b00f06e477ce6116c  public/vault.webp
 ```
+
+## Instinct revision · 2026-12-17
+
+Original parametric mesh, fur and shaders authored for this site. No new external textures or models. Desktop generates 62,342 points and 158,628 line segments, with 35,870 points and 90,820 segments on mobile. QuietOx projects the same geometry onto Canvas2D. SHA-256 of Git blobs from ad970fc and its continuity update follows.
+
+```text
+0a4ca3284b30ce89298abe1706081be3b402f209f51d593ae3711b85ef259c3d  README.md
+574d9e81c8315c593b1031c51e473e3c353248869d010c04775a79c6be617c84  app/globals.css
+8b9699cdf6c87de379e5878280f99b167e69f8cdb2790ed44592762a984f7571  app/page.tsx
+8a23bcc072404459e0c03cffd3c536b29f240c99358bfb612763d97c625cbfb2  components/Instinct.tsx
+0711aa8c40c32da5bcbdb7b89f4a6c92f31dc8840d6d573237c24a150f7103ad  components/QuietOx.tsx
+6f6bfc1c2f209e60f86b67bfa54ca4c67e7f79ea43ec700cc2c555f44ae78859  components/Weather.tsx
+1e38e8d051917ab940e48c27ecfbbd3e861f6ac1108cbe5b6a647956de27856e  components/World.tsx
+387704612e398be54039464f0d2c8cb63a6612b8787768f5b212082c0160335c  components/ox.test.mjs
+29a01f56fdc27963a8be6bd10d39a4882e84bc4f5dfafad1afc4432f8420e9e9  components/ox.ts
+ad5d25dffd5a438f13b712ab5cfdfcfef5072d7c7010ccd9d8691f5c4d539eda  docs/continuity/HISTORY.md
+7342983abf4ba225f8d67642ba032f5bfc8715882a154f2b20b2cf440ac8da91  docs/continuity/PROJECT-BRIEF.md
+7cce40701aeca6062091c302010a8f5b6769d0bad8f2b1e85139b764fd9891bc  docs/continuity/STATE.md
+```
