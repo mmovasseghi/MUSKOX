@@ -14,8 +14,24 @@ for (const mobile of [false, true]) {
       geometry.computeBoundingSphere();
       assert.ok(geometry.boundingSphere.radius < 5);
     }
-    assert.equal(model.lines.attributes.position.count % 2, 0);
-    assert.ok(model.motes.attributes.position.count > 30000);
+    const {body, hairs, motes}=model;
+    const {position, detail}=body.attributes;
+    assert.equal(hairs.attributes.position.count % 2, 0);
+    assert.ok(motes.attributes.seed.count >= 3500);
+    assert.equal(body.index.count % 3, 0);
+    assert.ok(body.index.array.every(i => i < position.count));
+    assert.ok(position.count < (mobile ? 32000 : 60000));
+    // The quiet projection uses a 900 x 800 pixel depth buffer.
+    const tips=[];
+    for(let i=0;i<position.count;i++){
+      const x=position.getX(i), y=position.getY(i);
+      assert.ok(Math.abs(x)*134 < 449 && 376-y*134>1 && 376-y*134<799);
+      if(detail.getZ(i)===1 && detail.getX(i)===1 && detail.getY(i)===0) tips.push([x,y]);
+    }
+    assert.equal(tips.length,2);
+    assert.equal(tips[0][0],-tips[1][0]);
+    assert.equal(tips[0][1],tips[1][1]);
+    assert.ok(tips[0][1]>1.8);
     Object.values(model).forEach(g => g.dispose());
   });
 }

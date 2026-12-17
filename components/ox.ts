@@ -1,177 +1,155 @@
 import * as THREE from "three";
 
-const tau=2*Math.PI;
-const {sin,cos,pow,abs,sqrt,exp}=Math;
+const {sin,cos,exp,sqrt,PI}=Math;
 const {smoothstep,lerp}=THREE.MathUtils;
-type XYZ=[number,number,number];
-type Sample=(u:number)=>XYZ;
-const curve=(path:XYZ[])=>new THREE.CatmullRomCurve3(path.map(p=>new THREE.Vector3(...p)),false,"catmullrom",.44);
+const tau=2*PI;
+type Point=[number,number,number];
+type Patch=(u:number,v:number)=>Point;
+const curve=(path:Point[])=>new THREE.CatmullRomCurve3(path.map(p=>new THREE.Vector3(...p)),false,"catmullrom",.46);
 
-// The skull is lofted from horizontal sections. Each slice records the
-// cheek radius, height and forward reach of the bridge of the nose.
-const skull=curve([[.03,1.94,.45],[.83,1.77,.65],[1.22,1.21,.83],
-  [1.16,.57,.91],[.93,.07,1.05],[.76,-.49,1.34],[.68,-.92,1.48],
-  [.58,-1.35,1.30],[.18,-1.62,1.03]]);
-function face(f:number,a:number,offset=0):XYZ{
-  const section=skull.getPoint(f);
-  const x=section.x*sin(a), y=section.y;
-  const hollow=exp(-(((abs(x)-.735)/.295)**2+((y-.45)/.22)**2));
-  const brow=exp(-(((abs(x)-.66)/.48)**2+((y-.74)/.17)**2));
-  return [x+sin(a)*offset,y,(section.z+offset)*cos(a)-.16*hollow+.11*brow];
-}
-
-const boss=curve([[.054,1.45,.68],[.35,1.63,.7],[.78,1.66,.64],
-  [1.16,1.43,.5],[1.44,.92,.38],[1.67,.42,.29],[2.04,.19,.36],
-  [2.45,.31,.56],[2.70,.71,.84],[2.74,1.12,1.05],[2.63,1.52,1.24]]);
-function horn(u:number,a:number,r:number,side:number):XYZ{
-  // Flatten the boss at the midline, sweep down past the eye and taper
-  // towards the upturned tip. Flutes and growth rings follow the bend.
-  const p=boss.getPoint(u), v=boss.getTangent(u);
-  const width=(.46+.08*sin(u*18))*(1-smoothstep(u,.08,.46))+.29*smoothstep(u,.08,.46);
-  const radius=r*width*pow(1-u,.86)*(.99+.029*sin(256*u+2*sin(a*3))+.014*sin(37*a+12*u));
-  const nx=-v.y*smoothstep(u,0,.16), ny=lerp(1,v.x,smoothstep(u,0,.16));
-  return [side*(p.x+nx*radius*cos(a)),p.y+ny*radius*cos(a),p.z+radius*sin(a)*.85];
-}
-
-type Layer={positions:number[],data:number[]};
-function geometry(layer:Layer){
-  const g=new THREE.BufferGeometry();
-  g.setAttribute("position",new THREE.Float32BufferAttribute(layer.positions,3));
-  g.setAttribute("grain",new THREE.Float32BufferAttribute(layer.data,3));
-  return g;
-}
+// Cross-sections of the forehead, zygoma, bridge and lower jaw.
+const skull=curve([[.1,1.67,.53],[1.08,1.37,.94],[1.26,.82,.99],
+  [1.19,.27,1.02],[.94,-.16,1.19],[.78,-.59,1.44],
+  [.73,-1,1.46],[.59,-1.35,1.32],[.08,-1.52,1.08]]);
+const sweep=curve([[.007,1.12,1.02],[.32,1.39,.97],[.74,1.51,.85],[1.18,1.32,.71],
+  [1.49,.84,.59],[1.72,.36,.56],[2.08,.12,.65],[2.52,.22,.79],
+  [2.83,.61,.96],[2.86,1.07,1.06],[2.63,1.56,1.13],[2.27,1.92,1.16]]);
 
 export function sculpt(mobile:boolean){
-  let state=721;
+  let state=991;
   function random(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;}
-  const density=mobile?.57:1;
-  const lines:Layer={positions:[],data:[]}, motes:Layer={positions:[],data:[]};
-  const hide=new THREE.BufferGeometry();
-  const surface:number[]=[], triangles:number[]=[];
-  function skin(fn:(u:number,v:number)=>XYZ,rows:number,cols:number){
-    const base=surface.length/3;
-    for(let j=0;j<=rows;j++) for(let k=0;k<=cols;k++){
-      surface.push(...fn(j/rows,k/cols));
-      const i=base+j*(cols+1)+k;
-      if(j*k>0) triangles.push(i-1,i,i-cols-1,i-1,i-cols-1,i-cols-2);
+  const positions:number[]=[], detail:number[]=[], indices:number[]=[];
+  // A single draw batches both horns, the skull, muzzle and every lock.
+  // detail records longitudinal position, circumference, material and phase.
+  function patch(side:number,kind:number,rows:number,cols:number,fn:Patch,phase=random()){
+    const start=positions.length/3;
+    for(let i=0;i<=rows;i++) for(let j=0;j<=cols;j++){
+      const u=i/rows,v=j/cols,[x,y,z]=fn(u,v);
+      positions.push(x*side,y,z);
+      detail.push(u,v,kind,phase);
+      if(i*j){
+        const k=start+i*(cols+1)+j;
+        indices.push(k-1,k,k-cols-1,k-1,k-cols-1,k-cols-2);
+      }
     }
   }
-  skin((u,v)=>face(u,(v-.5)*Math.PI,-.025),56,58);
-  function dust(p:XYZ,power:number,seed:number,wind:number){
-    motes.positions.push(...p);
-    motes.data.push(power,seed,wind);
-  }
-  function stroke(fn:Sample,steps:number,intensity:number,wind=0,fade=true){
-    let last=fn(0);
-    const seed=random();
-    const value=(t:number)=>intensity*(fade?(.14+.86*sin(t*Math.PI)):1);
-    for(let i=1;i<=steps;i++){
-      const u=i/steps,p=fn(u);
-      lines.positions.push(...last,...p);
-      lines.data.push(value(u-1/steps),seed,wind*(u-1/steps),value(u),seed,wind*u);
-      if(random()<.33)dust(p,(.16+random()**4*1.9)*sqrt(value(u)),random(),wind*u);
-      last=p;
-    }
-  }
+  patch(1,0,52,64,(u,v)=>{
+    const {x:w,y,z}=skull.getPoint(u);
+    const a=(v-.5)*tau,x=w*sin(a),r=Math.abs(x);
+    const socket=exp(-(((r-.76)/.33)**2+((y-.24)/.255)**2));
+    const ridge=.095*exp(-(((r-.38)/.22)**2+((y+.07)/.57)**2));
+    return [x,y,(z+ridge-.21*socket)*cos(a)];
+  },.5);
+
+  // Nose pad with recessed oblique nostrils and a cleft down to the lip.
+  patch(1,3,52,88,(u,v)=>{
+    const b=sin((u-.5)*PI),a=cos((u-.5)*PI)*sin((v-.5)*PI);
+    const r=(Math.abs(a)-.55);
+    const q=(r/.245)**2+((b-.075-r*.68)/.28)**2;
+    const z=1.24+.55*sqrt(Math.max(0,1-a*a-b*b))-.045*b
+      -.19*(1-smoothstep(q,.34,1.04))+.046*exp(-((q-1.23)**2/.19))
+      -.045*exp(-(a*a*390))*smoothstep(-b,0,.75);
+    return [.697*a*(1+.14*b),-.877+.395*b,z];
+  },.5);
+
   for(const side of [-1,1]){
-    skin((u,v)=>horn(u,v*tau,.947,side),148,48);
-    for(let i=0;i<200*density;i++){
-      const a=random()*Math.PI;
-      stroke(u=>horn(u,a+.085*sin(8*u+a*2),1,side),100,
-        (.025+.096*random()**3+.18*abs(cos(a))**12)*(1+.67*cos(a)),0,false);
+    // Broad joined boss, downward sweep and a recurved, fluted ivory tip.
+    patch(side,1,mobile?122:184,mobile?32:52,(u,v)=>{
+      const p=sweep.getPoint(u),d=sweep.getTangent(u);
+      const a=v*tau, bend=smoothstep(u,.04,.2);
+      const flute=.032*sin(a*12+u*9)+.009*sin(a*24+u*18);
+      const thick=lerp(.61,.358,smoothstep(u,.09,.44));
+      const r=thick*(.34+.66*smoothstep(u,-.055,.068))*(1-u**2)**.79*(1+flute+.009*cos(201*u+.9*sin(a*3)));
+      return [p.x-d.y*r*cos(a)*bend,p.y+lerp(.91,d.x,bend)*r*cos(a),p.z+r*.83*sin(a)];
+    },.5);
+
+    // Swept elliptical blades with a twisted central ridge. The tip is
+    // a free end, so it can flex independently without pulling the root.
+    function lock(path:Point[],width:number,depth:number,phase=random(),kind=2){
+      const axis=curve(path);
+      const twist=(phase-.5)*1.85;
+      patch(side,kind,mobile?9:13,mobile?8:12,(u,v)=>{
+        const p=axis.getPoint(u),a=v*tau;
+        const f=(.29+.71*smoothstep(u,0,.28))*(.87+.18*sin(u*PI))*(1-u**1.35)**.82;
+        const x=cos(a)*width*f,z=(sin(a)+.19*Math.max(0,sin(a))**12)*depth*f;
+        return [p.x+x*cos(twist*u)-z*sin(twist*u),p.y,p.z+z*cos(twist*u)+x*sin(twist*u)];
+      },phase);
     }
-    for(let i=0;i<150*density;i++){
-      const f=random()**1.32;
-      stroke(u=>horn(Math.min(1,f+.003*sin(u*Math.PI)),u*Math.PI,1.01,side),19,.045+random()**4*.24);
+
+    // Four ranks of overlapping mantle scales, from the nape to the beard.
+    for(let rank=0;rank<4;rank++){
+      const n=rank===0?14:11;
+      for(let j=0;j<n;j++){
+        const k=j/(n-1),q=random(),x=.14+1.26*k;
+        const y=1.43-.42*k-.24*rank+.19*q;
+        const z=-.7+.41*rank-.28*k+.09*q;
+        const reach=x+.08+.72*k-.093*rank;
+        const end=-2.65+.98*k-.065*rank+.69*q;
+        lock([[x,y,z],[x+.36*k,lerp(y,end,.35),z+.22],
+          [reach,lerp(y,end,.73),z+.39],[reach-.23+.64*q,end,z+.43-.39*k]],
+          .24+.16*q,.22+.11*q);
+      }
     }
-    // Outer guard hairs, longer along the cheeks, swept into separate locks.
-    for(let i=0;i<1480*density;i++){
-      const k=random(), x=.47+1.03*k, y=1.54-.73*k+.32*random();
-      const length=1.28+1.92*random()+.75*(1-k);
-      const phase=13*k+random()*.54, depth=random()*.49-.28;
-      const shine=(.021+.12*random()**4)*(.7+.48*sin(phase*2));
-      stroke(u=>{
-        const wave=sin(u*9+phase)*.065+sin(u*16+phase)*.028;
-        return [side*(x+(.62-.29*k)*sin(u*2.28)+wave*u*2.4),y-u*length,
-          depth+.22*cos(u*4+phase)+.14*sin(Math.PI*u)];
-      },17,shine,.35+random()*.75);
+    for(let j=0;j<14;j++){
+      const k=j/13,q=random();
+      lock([[.18+.83*k,-.45,.94-.35*k],[.12+.94*k,-1.23,1.03-.33*k],
+        [.19+1.03*k,-1.64,1.13-.4*k],[1.31*k,-2.65+.54*k+.31*q,.94-.75*k]],.156+.07*q,.19);
     }
-    // Short down follows the contours of the forehead and nose. Preserve
-    // negative space around the dark orbital sockets and the muzzle.
-    for(let i=0;i<3920*density;i++){
-      const f=.13+random()*.74,a=random()*1.55;
-      const [x,y]=face(f,a);
-      if((((x-.74)/.29)**2+((y-.46)/.174)**2)<1 || (y<-.48&&x<.6))continue;
-      const l=.028+.073*random(),height=random()*.042;
-      const stripe=sin(a*23+f*9)*.5+.5;
-      const sheen=.66+.85*stripe+.48*sin(a)**6+1.42*exp(-((x-.52)**2/.038))*smoothstep(f,.37,.63);
-      stroke(u=>face(f+u*l,side*(a+(.125+.12*cos(f*9))*u*sin(a*2)),height+.04*sin(u*2.3)),4,
-        (.047+.21*random()**4)*sheen,.045);
+    for(let j=0;j<9;j++){
+      const k=j/8;
+      lock([[.59+.63*k,.25+.24*k,.64-.27*k],[.77+.47*k,-.12,.93-.39*k],
+        [.8+.58*k,-.67,1.04-.44*k],[.69+1.02*k,-1.92+.67*k+.41*random(),.91-.64*k]],.19,.148);
     }
-    // Long cheek locks turn forward from the temples, then break up at
-    // different heights. Keep their roots behind the horn and the eye.
-    for(let i=0;i<670*density;i++){
-      const k=random(),l=.92+1.76*random(),phase=11*k+random()*.5;
-      const x=.77+.63*k,y=.42+.86*k+.21*random(),z=.57-.37*k+.18*random();
-      stroke(u=>[side*(x+.20*sin(4*u+.8*k)+.11*sin(u*8+phase)*u),
-        y-u*l,z+.21*sin(u*3)-u*u*.3+.073*cos(u*7+phase)],15,
-        (.012+.086*random()**4)*(.67+.56*cos(phase)),.46+random()*.49);
+    // Overhanging brows slope down towards the bridge. Their lower
+    // edges frame the eyes, leaving a shadowed bed for the irises.
+    for(let j=0;j<4;j++){
+      const k=j/3;
+      lock([[1.19-.34*k,.89+.29*k,.63+.16*k],[.97-.27*k,.65+.14*k,.9+.12*k],
+        [.68-.19*k,.452+.13*k,1+.1*k],[.36-.1*k,.16+.07*k,1.17]],.25,.122,.35+k*.25,4);
     }
-    // Almond-shaped lids and heavy brow.
-    for(let i=0;i<84*density;i++){
-      const v=random(), upper=i%3!==0;
-      stroke(u=>{
-        const x=.51+.47*u, y=.414+.119*u+(upper?1:-1)*(.063+.19*v)*sin(u*Math.PI);
-        return [side*x,y,.922-.342*u+.045*sin(u*Math.PI)+.045*v];
-      },13,(upper?.14:.069)*(.28+random()));
+    for(let j=0;j<5;j++){
+      const k=j/4;
+      lock([[.05+.3*k,1.22+.09*k,1.11],[.06+.33*k,.72,1.13],
+        [.045+.24*k,.22,1.19],[.08+.35*k,-.72+.16*k,1.54-.16*k]],.135,.085,.32+.23*k,4);
     }
-    // Chin fringe and whiskers below the muzzle.
-    for(let i=0;i<750*density;i++){
-      const a=random()*1.5,l=.24+.84*random(),phase=random()*5;
-      stroke(u=>[side*(.61*sin(a)+.09*sin(u*4+phase)*u+.13*u),
-        -.93-.22*cos(a)-u*l,1.04+.48*cos(a)-u*(.22+.27*u)],10,.028+.12*random()**3,.48);
-    }
-    for(let i=0;i<70*density;i++){
-      const k=random(),l=random();
-      stroke(u=>[side*(.29+k*.19+u*(.28+l*.3)),-1.03-.19*k-u*u*.24+u*.13*l,
-        1.48-.17*k+.15*sin(u*2.6)],7,.038+.09*random(),.22);
-    }
+    lock([[.08,-1.29,1.41],[.3,-1.3,1.37],[.47,-1.25,1.28],[.62,-1.12,1.12]],.082,.051,.5,4);
   }
-  // Soft triangular nose pad. Two oblique flared nares hollow the surface.
-  function nose(a:number,b:number):XYZ{
-    const x=.62*a*(1+.16*b), y=-.91+.393*b;
-    const z=1.28+.48*sqrt(Math.max(0,1-a*a-b*b))-.055*b;
-    return [x,y,z];
-  }
-  function nostril(a:number,b:number){
-    return ((abs(a)-.54)/.224)**2+((b-.05-(abs(a)-.54)*.68)/.236)**2;
-  }
-  skin((u,v)=>nose(cos(u*tau)*v,sin(u*tau)*v),66,20);
-  for(let i=0;i<8000*density;i++){
-    const a=random()*2-1,b=random()*2-1,r=a*a+b*b;
-    if(r>1||nostril(a,b)<1)continue;
-    const p=nose(a,b);p[2]+=.011;
-    dust(p,(.03+.46*random()**4)*(.32+Math.max(0,b)+r*.57),random(),0);
-  }
+  // Fine guard hairs break up the silhouette of the thicker locks.
+  const hairs=new THREE.BufferGeometry(),lines:number[]=[],weights:number[]=[];
   for(const side of [-1,1]){
-    for(let i=0;i<22*density;i++){
-      const r=1.03+random()*.27;
-      stroke(u=>{
-        const a=.54+.224*r*cos(u*tau),b=.05+(a-.54)*.68+.236*r*sin(u*tau);
-        const p=nose(a*side,b);p[2]+=.013;return p;
-      },32,.045+random()*.088);
-    }
-    for(let i=0;i<21;i++){
-      const k=random();
-      stroke(u=>[side*.56*u,-1.26-.064*k+.095*u*u,1.526-.35*u*u],12,.098);
+    for(let j=0;j<(mobile?600:1150);j++){
+      const k=random(),a=random(),r=random(),chin=j%4===0;
+      const x=chin?.58*k:.78+.58*k,y=chin?-1.15:.46+k*.57;
+      const end=chin?-2.67+.46*k+.49*r:-2.26+.93*k+.63*r;
+      const z=chin?1.25-.28*k:.97-.68*k+.13*a;
+      const gain=.028+.17*random()**5;
+      for(let step=0;step<12;step++){
+        for(const i of [step,step+1]){
+          const u=i/12;
+          const sway=sin(u*8+8*k+2*r)*u*.13+u*u*.27*(a-.5);
+          lines.push(side*(x+sway+u*(chin?.23:.11+.78*k)),lerp(y,end,u),z+.11*sin(u*5+2*k)-.23*u);
+          weights.push(u,gain,a);
+        }
+      }
     }
   }
-  for(let i=0;i<4500*density;i++){
-    const a=random()*tau,r=1.18+random()*1.64;
-    dust([cos(a)*r*1.23,sin(a)*r-.25,random()*2.8-1.6],.08+.62*random()**4,random(),1.4);
+  hairs.setAttribute("position",new THREE.Float32BufferAttribute(lines,3));
+  hairs.setAttribute("weight",new THREE.Float32BufferAttribute(weights,3));
+  const body=new THREE.BufferGeometry();
+  body.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+  body.setAttribute("detail",new THREE.Float32BufferAttribute(detail,4));
+  body.setIndex(indices);
+  body.computeVertexNormals();
+
+  // A loose shell of glints breaks into a vortex as the camera moves.
+  const motes=new THREE.BufferGeometry();
+  const points:number[]=[],seed:number[]=[];
+  for(let j=0;j<(mobile?3600:7800);j++){
+    const a=random()*tau,r=1.46+random()**2*1.87;
+    points.push(r*cos(a),r*sin(a)-.19,random()*3.5-1.8);
+    seed.push(random());
   }
-  hide.setAttribute("position",new THREE.Float32BufferAttribute(surface,3));
-  hide.setIndex(triangles);
-  hide.computeVertexNormals();
-  return {hide,lines:geometry(lines),motes:geometry(motes)};
+  motes.setAttribute("position",new THREE.Float32BufferAttribute(points,3));
+  motes.setAttribute("seed",new THREE.Float32BufferAttribute(seed,1));
+  return {body,motes,hairs};
 }

@@ -1,0 +1,178 @@
+// Lighting in view space keeps the long cool softbox reflections moving
+// across the metal when the visitor turns the sculpture.
+export const bodyVertex=`
+  attribute vec4 detail;
+  uniform float t,cut;
+  varying vec4 grain;
+  varying vec3 n,view,local;
+  varying float open;
+  void main(){
+    grain=detail;
+    local=position;
+    vec3 p=position;
+    float u=detail.x,id=detail.w;
+    float mane=1.-step(.5,abs(detail.z-2.));
+    float gust=sin(t*2.1+p.y*2.8+id*4.)+.54*cos(3.1*t+p.x*4.+p.y);
+    p.x+=mane*u*u*(.089*gust-.06);
+    p.z+=mane*u*u*.13*sin(t*1.7+id*6.+p.y);
+    float k=abs(cut);
+    open=smoothstep(.16,.86,k+(.24*id-.045)*mane);
+    // First separate the mantle into individual vanes, then turn each
+    // through a different arc. The skull and horns recede together.
+    float a=6.283*id+cut*3.;
+    p+=open*mane*vec3(5.2*cos(a),4.8*sin(a),id*6.-1.);
+    p*=1.-smoothstep(.4,.93,k)*.98;
+    vec4 mv=modelViewMatrix*vec4(p,1.);
+    view=-mv.xyz;
+    n=normalMatrix*normal;
+    gl_Position=projectionMatrix*mv;
+  }`;
+
+export const bodyFragment=`
+  uniform float t,cut;
+  varying vec4 grain;
+  varying vec3 n,view,local;
+  varying float open;
+  float sq(float v){return v*v;}
+  void main(){
+    float u=grain.x,v=grain.y,id=grain.w;
+    float horn=1.-step(.5,abs(grain.z-1.));
+    float mane=1.-step(.5,abs(grain.z-2.));
+    float nose=1.-step(.5,abs(grain.z-3.));
+    vec3 V=normalize(view),N=normalize(n);
+    if(dot(V,N)<0.)N=-N;
+    vec3 R=reflect(-V,N);
+    float edge=pow(1.-clamp(dot(V,N),0.,1.),3.);
+    float sun=max(0.,dot(N,normalize(vec3(-.65,.98,.35))));
+    float sky=smoothstep(-.32,.88,R.y);
+    float strip=exp(-sq((R.x+.56+.27*R.y)*7.))*sky;
+    float bounce=exp(-sq((R.x-.69+.14*R.y)*6.))*(.9-.4*R.y);
+    float kick=max(0.,dot(N,normalize(vec3(.72,.61,-.42))));
+    float crown=pow(max(0.,dot(R,normalize(vec3(-.65,.66,.32)))),18.);
+    float thread=sin(488.*v+4.*sin(15.*u+v*19.))+sin(172.*v+u*6.);
+    float weave=.83+.08*thread;
+    vec3 steel=vec3(.015,.04,.078)+vec3(.17,.35,.51)*sun*sun
+        +vec3(.11,.19,.26)*sky+vec3(.62,.82,1.)*(strip+.79*crown)
+        +vec3(.06,.51,1.)*bounce+vec3(.32,.7,1.)*kick;
+    vec3 rim=vec3(.39,.81,1.)*edge;
+    vec3 color=steel*weave+rim;
+    if(horn>.5){
+      float rings=.5+.5*sin(280.*u+2.*sin(v*18.+u*10.));
+      float gold=1.-smoothstep(.0,.0035,min(abs(u-.645),abs(u-.625)));
+      gold=max(gold,1.-smoothstep(.004,.007,abs(u-.59)));
+      float line=abs(v-.248-.038*sin(7.*u));
+      float inlay=(1.-smoothstep(.0,.01,line))*smoothstep(.26,.52,u);
+      // A pulse runs from the boss to each tip every four beats.
+      float light=exp(-sq((u+ .32-1.64*fract(t/3.))*8.));
+      color=(steel*1.19+vec3(.018,.068,.124))*(.90+.09*weave+.032*rings)+rim;
+      color+=vec3(.34,.68,.94)*(smoothstep(.73,1.,u)+.57*light);
+      color=mix(color,vec3(1.,.61,.21)*(.56+.45*sun+.36*sky+.52*light),gold);
+      color+=vec3(.36,.82,1.)*inlay*(.62+light);
+    }else if(nose>.5){
+      float x=abs(local.x)/(.697*(1.+.14*(local.y+.877)/.395))-.55;
+      float y=(local.y+.877)/.395-.075-x*.68;
+      float holes=sq(x/.245)+sq(y/.28);
+      color=(steel*.39+rim*.54)*(.24+.76*smoothstep(.62,1.,holes));
+      color+=vec3(.11,.17,.21)*exp(-sq((holes-1.2)*5.));
+    }else if(mane>.5){
+      float band=exp(-sq((local.y-3.+mod(t*1.5,9.)+.37*local.x)*2.7));
+      float fleck=pow(abs(sin(v*119.+u*6.)),10.);
+      color=(steel*(.21+.58*id)+rim*.86)*weave;
+      color+=vec3(.02,.36,.66)*(band*.6+pow(u,3.))*(.46+fleck)*id;
+      color*=.4+.6*smoothstep(-2.8,-1.,local.y);
+    }else{
+      color*=.56;
+      if(grain.z<.5){
+        float socket=sq((abs(local.x)-.76)/.4)+sq((local.y-.24)/.27);
+        color*=.16+.84*smoothstep(.27,1.4,socket);
+      }
+    }
+    color+=vec3(.25,.72,1.)*open;
+    gl_FragColor=vec4(color,1.-smoothstep(.38,.78,abs(cut)));
+  }`;
+
+export const planeVertex=`
+  varying vec2 st;
+  void main(){ st=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
+
+export const eyeFragment=`
+  uniform float t,blink,cut;
+  varying vec2 st;
+  void main(){
+    vec2 p=st*vec2(2.38,3.63);
+    float r=length(p);
+    float lid=1.-smoothstep(.77,1.,abs(p.y+.21*p.x*p.x)/max(.02,blink)+p.x*p.x);
+    float iris=1.-smoothstep(.65,.83,length(p*vec2(1.55,1.)));
+    float pupil=1.-smoothstep(.29,.48,length(p*vec2(.73,1.68)));
+    vec3 c=vec3(1.,.29,.022)*exp(-1.67*r);
+    c+=vec3(1.,.62,.13)*lid*(.43+iris*1.12)*(1.-pupil);
+    c+=vec3(1.,.89,.6)*exp(-length((p-vec2(-.14,.33))*12.))*2.;
+    c+=vec3(1.,.47,.09)*exp(-abs(p.y)*16.-abs(p.x)*1.6)*.38;
+    float power=blink*(1.-smoothstep(.16,.43,abs(cut)))*(1.-smoothstep(.72,1.,length(st)));
+    gl_FragColor=vec4(c*power,min(c.r,.82)*power);
+  }`;
+
+export const coronaFragment=`
+  varying vec2 st;
+  uniform float t,cut;
+  void main(){
+    vec2 p=st*1.62;
+    float r=length(p),a=atan(p.y,p.x);
+    float radius=1.+.018*sin(t*1.047)+.42*cut;
+    float arc=abs(r-radius);
+    float shock=fract((t-2.28)/3.);
+    float wave=exp(-abs(r-radius-.47*shock)*81.)*pow(1.-shock,2.);
+    float f=.48+.23*sin(61.*a-t)+.19*sin(145.*a+t)+.1*sin(91.*a+2.*t);
+    float rays=exp(-arc*(8.+f*26.));
+    float w=max(fwidth(r),.002);
+    float light=pow(max(0.,sin(a+t*1.047)),28.);
+    vec3 blue=vec3(.12,.51,1.);
+    vec3 c=blue*(wave*.97+rays*.53+exp(-arc*4.)*.27);
+    c+=vec3(.67,.89,1.)*exp(-arc/(w*1.45))*(.55+light);
+    c+=blue*.22*exp(-abs(arc-.057)*130.);
+    c+=vec3(.78,.93,1.)*light*exp(-arc*14.);
+    c+=blue*exp(-abs(p.y-radius)*68.-abs(p.x)*2.8);
+    float alpha=(1.-smoothstep(.22,.74,abs(cut)))*(1.-smoothstep(1.32,1.6,r));
+    gl_FragColor=vec4(c*alpha,c.b*alpha*.63);
+  }`;
+
+export const dustVertex=`
+  uniform float t,cut,px;
+  attribute float seed;
+  varying vec3 tint;
+  void main(){
+    float k=abs(cut),u=fract(seed*473.+t*.127);
+    vec3 p=position;
+    float a=t*(.06+.2*seed)+cut*(1.+3.*seed);
+    p.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xy;
+    p.xy*=1.+.06*sin(t+seed*100.)-k*.33;
+    p.z+=u*.56+k*(seed*9.-2.);
+    vec4 mv=modelViewMatrix*vec4(p,1.);
+    gl_Position=projectionMatrix*mv;
+    gl_PointSize=clamp(px*(.8+2.9*pow(seed,8.))*(1.+k*3.)*8./max(1.,-mv.z),1.,13.);
+    tint=mix(vec3(.28,.69,1.),vec3(1.,.56,.16),step(.92,seed));
+    tint*=(.34+.54*seed)*sin(3.14159*u)*(1.-smoothstep(.6,1.,k));
+  }`;
+export const dustFragment=`
+  varying vec3 tint;
+  void main(){
+    vec2 p=gl_PointCoord-.5;
+    gl_FragColor=vec4(tint,1.-smoothstep(.0,.48,abs(p.x)+abs(p.y)));
+  }`;
+
+export const hairVertex=`
+  uniform float t,cut;
+  attribute vec3 weight;
+  varying float power;
+  void main(){
+    vec3 p=position;
+    float u=weight.x,id=weight.z;
+    float gust=sin(t*2.1+p.y*2.8+id*4.)+.54*cos(3.1*t+p.x*4.+p.y);
+    p.x+=u*u*(.104*gust-.09);
+    power=weight.y*(1.-smoothstep(.08,.32,abs(cut)))*sin(u*3.14159);
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+  }`;
+export const hairFragment=`
+  varying float power;
+  void main(){gl_FragColor=vec4(.31,.75,1.,power);}
+`;
