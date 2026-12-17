@@ -104,3 +104,7 @@ Intended reply «سینا، اسلاید دوم رو بدون عکس پس‌زم
 ## 020 — Mobile cinematics and score, 2026-12-17 Tehran
 
 [Owner request, implementation, QA outcomes and intended reply](sessions/2026-12-17-020.md). [243c5e2](https://github.com/mmovasseghi/MUSKOX/commit/243c5e2bc22482176ced3429f660d71f8d7da106) adds the mobile-first stair climb, animated WeSwap lettering, course book, slower transitions and default-enabled music. Verified protected preview. No production cutover. See STATE.md for remaining checks.
+
+## 021 — Free-only Ask MUSKOX, 2026-12-17 Tehran
+
+[Owner prompt, implementation, failures, checks and intended reply](sessions/2026-12-17-021.md). [97eef64](https://github.com/mmovasseghi/MUSKOX/commit/97eef64d0b8d4c9fe49a1e6b11193783009856e6) replaces the gateway route with an on-device bilingual guide. Independent preview verified. No production cutover.

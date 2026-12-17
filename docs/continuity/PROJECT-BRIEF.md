@@ -37,3 +37,7 @@ Sina rejected the photographic backdrop for the second chapter. He referenced th
 ## Mobile motion and music — 2026-12-17
 
 Sina prioritizes phones above other displays. Preserve the exchange rings, integrate his supplied WeSwap mark into the animation and expand the staircase into a larger spectacle. Replace the sparse and unrelated vault crystals with a scene about learning. Retain the feel of the transitions and slow them down with distinct events per chapter. Music defaults to enabled and must track the changing scenes. Browser autoplay restrictions still apply. The double stair, course medallions and 80 BPM score are implementation decisions pending review.
+
+## Ask MUSKOX — 2026-12-17
+
+Sina requires a free-only guide customized for MUSKOX. DeepSeek is optional. No paid inference, automatic paid fallback or dependence on promotional credits. This supersedes the earlier model integration preference for the guide. Running bilingual retrieval entirely on the visitor’s device is the current implementation choice.

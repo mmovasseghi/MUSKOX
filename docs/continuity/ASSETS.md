@@ -143,3 +143,24 @@ aa82334d5f90148a778e8477d8200d968adc577ef9161b20708514dade3e12f1  components/scu
 e2a202e8abdd9b453ce6befb3d54fa96a3100fafdd7aa59a7af777a23078a40f  public/exchange.webp
 91b72eede013bbcdf5f90e5b0acd1a111fd389506247a72b74648a0b83e5097d  public/library.webp
 ```
+
+## On-device guide · 2026-12-17
+
+New classifier, bilingual questions, reviewed responses and tests authored for MUSKOX from the public chapters, public implementation and project brief. No third-party weights, generated images or personal archives. Owner supplied a reference screenshot of the former guide. Screenshot and QA captures are not redistributed. Updated React dialog, navigation, styles, README, npm manifests, Vercel config and continuity. Removed `.env.example` and `app/api/guide/route.ts`. SHA-256 below for changed and added Git blobs excluding this index.
+
+```text
+21b8e2f4cdc0fc19f4b923461f17aa8d087245b22c1a14c421da9584d9207417  README.md
+365fe4ef353416c6b94f3c6349cbd5ad4caf5878474810c50bfabdfd9e28b4b1  app/globals.css
+4492d68834ee3a2bd85650af2d6a9dfd5155c3351319c0caf0e6986f24c9bf51  app/page.tsx
+b67d7d47151964cf4ecbf497b1641e2cf7df48cba9e8bfa6abf1e2088f6d9ad1  components/Guide.tsx
+028aef4a9b2157faf0b42343d7e79fb80982b38cecbe391285ba5928af7fe7cc  docs/continuity/HISTORY.md
+24a03afb8a203e8ab6e954c2e12932e76687be8ebbd08b197b783095b53b74f0  docs/continuity/PROJECT-BRIEF.md
+0e644519cee4983585fe8453a84f351fb0d983a19c345efe3b3816600923fa36  docs/continuity/STATE.md
+3dc708424964d40510fcee16ab62f7162280604a9a3b2609c4c21adbc2c45020  docs/continuity/sessions/2026-12-17-021.md
+66633291d66c50e95d17c0cc161840b6a9888c0ed3feac45d0388539da45b653  lib/guide.test.mjs
+c6e65aa11f7558ee493d10e76d677de889ab2e937a7c22721a23d0343907a90f  lib/guide.ts
+6da9ea9a363b4b9c4c384f6ab748ded8a2ec34b1ca06254f363c7ed40d08663e  lib/topics.ts
+45e0936a03c50e8784f172094ebe67298877d9080014b34e2a0ac3d370fad28e  package-lock.json
+21de9b5f4672dfff9ab81b6491b5eaae456ee7b350c554f8322ef97e58c0a183  package.json
+fe7fde504b1373d2511944d4c9e658a9538fd5cbe1d8d3b8d5ac9437a607834e  vercel.json
+```
