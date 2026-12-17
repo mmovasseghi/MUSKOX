@@ -1,5 +1,11 @@
-import { useState } from "react";
-import { prompts, type Language } from "../lib/story";
+import { useEffect, useRef, useState } from "react";
+import { prompts, stories, type Language } from "../lib/story";
+import { trainGuide } from "../lib/guide";
+import { topics } from "../lib/topics";
+
+type Reply = ReturnType<typeof trainGuide>;
+type Turn = { id: number; question: string; reply: ReturnType<Reply> };
+let guide: Reply | undefined;
 
 export function Spark() {
   return <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -7,38 +13,58 @@ export function Spark() {
   </svg>;
 }
 
-export default function Guide({lang}: {lang: Language}) {
-  const [input,setInput] = useState("");
-  const [sent,setSent] = useState("");
-  const [pending,setPending] = useState(false);
-  const [reply,setReply] = useState({answer:"",source:""});
+export default function Guide({lang, jump}: {lang: Language; jump: (index: number) => void}) {
+  const [input, setInput] = useState("");
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const log = useRef<HTMLDivElement>(null);
+  const nextId = useRef(0);
   const fa = lang === "fa";
-  async function ask(question: string) {
-    if (!question.trim() || pending) return;
-    setPending(true);
-    setSent(question);
+  const title = fa ? "از ماسک‌آکس بپرس" : "Ask MUSKOX";
+  const suggestions = turns.length
+    ? (fa ? ["تخصص سینا چیه؟", "معنی لوگو چیه؟", "راه همکاری؟"] : ["Sina’s skills?", "Why the M?", "How to collaborate?"])
+    : prompts[lang];
+
+  function ask(value: string) {
+    const question = value.trim();
+    if (!question) return;
+    guide ??= trainGuide(topics);
+    const turn = { id: nextId.current++, question, reply: guide(question, lang) };
+    setTurns(previous => [...previous.slice(-19), turn]);
     setInput("");
-    try {
-      const response = await fetch("/api/guide", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,lang})});
-      if (!response.ok) throw new Error();
-      setReply(await response.json());
-    } catch {
-      setReply({answer:fa ? "ارتباط برقرار نشد. دوباره تلاش کن." : "The guide is offline. Please try again.",source:""});
-      setInput(question);
-    } finally {setPending(false);}
   }
-  return <div className="guide" dir={fa?"rtl":"ltr"}>
-    <Spark/><h2>{fa?"از ماسک‌آکس بپرس":"Ask MUSKOX"}</h2>
-    <p>{fa?"درباره‌ی سینا، نشانش یا کارش بپرس.":"Explore Sina’s story, his mark and his work."}</p>
-    <div className="suggestions">{prompts[lang].map(q=><button key={q} disabled={pending} onClick={()=>ask(q)}>{q}</button>)}</div>
-    <div className="answer" aria-live="polite">{sent && <><b dir="auto">{sent}</b>
-      {pending ? <p>…</p> : <><p dir="auto">{reply.answer}</p>
-      {reply.source && <small>{reply.source==="ai" ? (fa?"پاسخ هوش مصنوعی":"AI response") : (fa?"از متن سایت":"From the site story")}</small>}</>}
-    </>}</div>
-    <form onSubmit={e=>{e.preventDefault(); void ask(input);}}>
-      <input aria-label={fa?"سؤال":"Question"} maxLength={300} placeholder={fa?"سؤالت رو بنویس":"Ask a question"} value={input} onChange={e=>setInput(e.target.value)}/>
-      <button disabled={pending || !input.trim()}>{fa?"ارسال":"Send"}</button>
+
+  useEffect(() => {
+    const node = log.current;
+    if (node) node.scrollTop = node.scrollHeight;
+  }, [turns]);
+
+  return <div className="guide" dir={fa ? "rtl" : "ltr"}>
+    <h2><Spark/>{title}</h2>
+    <div className="conversation" ref={log}>
+      {!turns.length && <p>{fa ? "از اولین خط کد سینا تا داستان شاخ‌های نشانش، از کجا شروع کنیم؟" : "From Sina’s first lines of code to the horns in his mark, where should we start?"}</p>}
+      <div role="log" aria-label={title} aria-relevant="additions">
+        {turns.map(({id, question, reply}) => {
+          const {lang: language, answer, chapter} = reply;
+          return <div className="turn" key={id}>
+            <div className="question"><bdi>{question}</bdi></div>
+            <div lang={language} dir={language === "fa" ? "rtl" : "ltr"}>
+              <p>{answer}</p>
+              {chapter !== undefined && <button className="see" onClick={() => jump(chapter)}>
+                {language === "fa" ? "دیدن فصل" : "View chapter"} · {stories[language][chapter][0]}
+                <span aria-hidden>{language === "fa" ? "←" : "→"}</span>
+              </button>}
+            </div>
+          </div>;
+        })}
+      </div>
+      <div className="suggestions">{suggestions.map(q => <button key={q} onClick={() => ask(q)}>{q}</button>)}</div>
+    </div>
+    <form onSubmit={e => { e.preventDefault(); ask(input); }} autoComplete="off">
+      <input dir="auto" aria-label={fa ? "سؤال" : "Question"} maxLength={300} spellCheck={false}
+        placeholder={fa ? "سؤالت رو بنویس" : "Ask a question"} enterKeyHint="send"
+        value={input} onChange={e => setInput(e.target.value)}/>
+      <button disabled={!input.trim()}>{fa ? "ارسال" : "Send"}</button>
     </form>
-    <small className="privacy">{fa?"ممکنه سؤالت برای پاسخ به هوش مصنوعی از طریق Vercel فرستاده بشه. اطلاعات خصوصی ننویس.":"Questions may be sent through Vercel AI Gateway. Keep personal details out."}</small>
+    <small className="privacy">{fa ? "رایگان · پردازش روی دستگاه شما · با بستن چت پاک می‌شه" : "Free · On this device · Chat clears when closed"}</small>
   </div>;
 }

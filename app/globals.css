@@ -109,25 +109,41 @@ dialog.chapters{width:100%;height:100dvh;background:linear-gradient(95deg,#02101
 .chapters nav button:hover{transform:translateX(10px)}
 .chapters small{font:500 .9rem "Manrope Variable";letter-spacing:.16em}
 .chapters button[aria-current=true]{color:var(--ice)}
-dialog.guide{width:min(470px,92vw);margin:auto var(--pad) var(--rim) auto;outline:1px solid #c1ebff38;border-radius:24px;max-height:88dvh}
-div.guide{padding:36px 28px 25px}
-.guide h2{font:700 1.6rem "Manrope Variable","Vazirmatn Variable";margin:10px 0 5px;text-transform:none}
-.guide p{font-size:1rem;margin-bottom:10px}
-.guide .suggestions{gap:7px;margin:1.5rem 0}
-.suggestions button,.guide form{border-radius:24px;border:1px solid #acdfff55;padding:8px 12px;font-size:.86rem}
-.guide form{display:flex;gap:10px;padding:12px 17px;font-size:1rem}
-.guide input{flex:1;min-width:0}
-.answer{overflow-wrap:anywhere}
-.privacy{display:block;margin-top:14px;line-height:1.5;color:#b4cde2}
-.answer small{color:var(--ice);display:block;margin-bottom:1.4rem}
+dialog.guide{
+ width:min(486px,92vw);margin:auto 4vw min(4dvh,32px) auto;outline:1px solid #c1ebff38;border-radius:24px;
+ background:radial-gradient(ellipse at 0 0,#103853 0,transparent 63%),#041526f7
+}
+.guide .close{top:12px;right:12px;font-size:1.6rem}
+.fa .guide .close{right:auto;left:12px}
+div.guide{display:flex;flex-direction:column;max-height:min(86dvh,680px);padding:18px clamp(16px,4vw,25px)}
+.guide h2{display:flex;align-items:center;gap:10px;font:700 clamp(1.14rem,5vw,1.44rem)/1.45 "Manrope Variable","Vazirmatn Variable";padding-inline-end:35px}
+.guide p{font-size:1rem;max-width:none;line-height:1.68;text-wrap:wrap}
+.conversation{overflow:auto;overflow-wrap:anywhere;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#96dfff60 transparent;margin:12px -6px;padding:6px}
+.turn{padding-block:4px 13px}
+.question{width:fit-content;max-width:92%;margin:0 0 14px auto;margin-inline:auto 0;border-radius:17px;background:#144563;color:#eefaff;padding:9px 15px}
+.see{display:flex;align-items:center;gap:8px;color:var(--ice);font-size:.84rem;padding-block:9px;font-weight:700}
+.see:hover{color:white}
+.guide .suggestions{gap:7px;margin-top:14px;flex-wrap:wrap}
+.suggestions button,.guide form{border-radius:24px;border:1px solid #acdfff55;padding:9px 12px;font-size:.85rem}
+.suggestions button:hover{background:#a5e3ff16}
+.guide form{display:flex;gap:8px;padding:3px 4px 3px 15px;padding-inline:15px 4px;font-size:1rem;background:#01101f85}
+.guide form:focus-within{border-color:var(--ice)}
+.guide input{flex:1;min-width:0;outline:0}
+.guide input::placeholder{color:#b2c9db}
+.guide form button{background:var(--ice);color:#04223b;padding:8px 16px;border-radius:22px;font-weight:750}
+.privacy{display:block;text-align:center;font-size:.76rem;line-height:1.6;color:#b4cde2;margin-top:12px}
+@media(max-height:500px){
+ div.guide{max-height:93dvh;padding-block:10px}
+ .guide .close{top:3px}
+ .conversation{margin-block:4px}
+ .privacy{margin-top:6px}
+}
 .fa :is(.eyebrow,.tagline,.controls button,.scroll,.years){letter-spacing:0;font-size:1rem}
 .fa .language{font-size:.85rem!important}
 .fa :is(.chapter h2:not([dir=ltr]),.chapters nav button){font-family:"Vazirmatn Variable","Manrope Variable",sans-serif;font-weight:850;line-height:1.4}
 .fa .opening .eyebrow{justify-content:flex-end;flex-direction:row-reverse}
 .fa .tagline{justify-content:flex-end}
 .fa .chapter h2{text-align:right}
-.fa .guide>svg{display:none}
-.fa .guide h2{margin-top:30px}
 @media(max-aspect-ratio: 7/5) and (min-aspect-ratio: 1/1){
  .portrait{object-position:37% center}
  .opening h1{font-size:10.8vw}

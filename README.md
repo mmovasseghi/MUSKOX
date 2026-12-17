@@ -12,7 +12,13 @@ Scroll in either direction. One GSAP playhead coordinates six camera moves, WebG
 
 The seven-part Web Audio score starts by default where browser playback policy allows it. Otherwise, tap the play control or interact with the page to start it. The sound toggle remains available in the header.
 
-Deploy the Next.js app as a separate preview on Vercel. The optional bilingual guide accepts a single question at `POST /api/guide`. It uses the public story locally unless `MUSKOX_MODEL` and Vercel OIDC or a server-only `AI_GATEWAY_API_KEY` are available. Never put secrets in client variables. Check provider terms, pricing, rate limits and access controls before opening the model endpoint to public traffic. The shared static server is for V2 only.
+Deploy the Next.js app as a separate preview on Vercel. The shared static server is for V2 only.
+
+## Ask MUSKOX
+
+The guide runs entirely in the browser after the page loads. There is no model API, API key, server function or paid fallback. The first question fits a small TF-IDF nearest-neighbour classifier on 276 curated examples in [lib/topics.ts](lib/topics.ts). It selects a reviewed English or Persian reply from 15 topics. Low-confidence matches get an explicit unknown answer. The guide does not generate text, learn from visitors or store their questions on a server. Only the 20 most recent turns are kept in component memory until close. Ordinary site hosting and asset traffic are separate.
+
+To add knowledge, edit the examples and answers using approved public material, then run `node --test lib/guide.test.mjs components/ox.test.mjs`. To verify the runtime, load the production build, switch the browser offline and try both languages. Inspect the network panel for any chat requests. The old guide endpoint should return 404.
 
 ## Deployment boundary
 Deploy only this repository's static files in a dedicated document root and exact-name virtual host. Do not modify exchange application code, data, services, existing virtual hosts or certificates. Validate the shared web server configuration and existing health endpoints before and after a graceful reload. No builds, persistent workers or databases on the exchange host. Do not expose Git metadata, credentials or private infrastructure information.

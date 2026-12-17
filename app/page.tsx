@@ -110,7 +110,7 @@ export default function Page() {
     <dialog ref={modal} className={panel||""} aria-label={panel==="guide"?ask:menu} onClose={()=>setPanel(null)} onClick={e=>{if(e.target===modal.current)setPanel(null)}}>
       <button className="close" aria-label={fa?"بستن":"Close"} onClick={()=>setPanel(null)}>×</button>
       {panel==="chapters" ? <nav dir={dir}>{story.map(([label],i)=><button key={i} onClick={()=>jump(i)} aria-current={index===i}><small>{num(i)}</small>{label}</button>)}</nav>
-      : panel==="guide" && <Guide lang={lang}/>}
+      : panel==="guide" && <Guide lang={lang} jump={jump}/>}
     </dialog>
   </div>;
 }
