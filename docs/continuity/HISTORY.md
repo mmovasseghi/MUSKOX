@@ -162,3 +162,7 @@ Owner clarified that the VPN should stay enabled while SSH uses the ordinary con
 ## 034 - Follow-through and release - 2026-12-17 Tehran
 
 [Prompt, release links, browser results, limits and intended reply](sessions/2026-12-17-033.md). Published cc9ba09, 5b5d9fb and b1372d4 in sequence. Corrected a desktop menu timeout found in follow-up testing. Physical device checks and former DNS removal remain open.
+
+## 035 - Mobile transition timing - 2026-12-17 Tehran
+
+[Owner prompt, decision, measurements, deployment and intended reply](sessions/2026-12-17-035.md). The old timing rushed past the scene on a long swipe. Published e665d04 and verified forward, backward, cancelled and interrupted gestures. Physical phone confirmation remains open.

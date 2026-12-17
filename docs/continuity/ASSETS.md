@@ -290,3 +290,23 @@ e0a509b04ac19de32341e7a443fe8bbbc712635013cbefcde2670e5a94806a01  .qa/nav33true2
 60e4ea51c466ed47ed1896d9fe37b973d9ed3962db2c0867d67b9bde6c1d6989  .qa/nav33false2.jpg
 d02c4f13a3e94de874a0484f1d6774555e21f35756d17806cd91bced37278d11  .qa/nav33false6.jpg
 ```
+
+## 035 - 2026-12-17 - Touch pacing
+
+No new visual or sound assets. SHA-256 of project code at e665d04, LF-normalized notes, local Next export and private package, local Chrome timing script and public HTTP verification copies. Build and QA files remain outside Git.
+
+```text
+d9b1e094970c0fd57a2b16a1d1cf6d6c5821cb2bf9b1499e959c67ba6a641bf1  components/directScroll.ts
+0987f8bc372a445e129b453eb101b0b2093213af8d55eac9f45c5a0970c5d866  components/touchMotion.ts
+a50543ddcf357303420ac6a1877ae07e58e8b87d9eb53271c4e0f0cadb35be02  components/touchMotion.test.mjs
+a68cec28f7dec7479ef5badb5b8e7034cb01e903c6776188d1c2953851bf6f8b  docs/continuity/HISTORY.md
+c750cb3e8593d5302bb37be71403672fa38fba756618096623094eaaf3d8dd59  docs/continuity/STATE.md
+dead68556d292f07f4c9b51316c41804d9c5c9d76b6c2e5d2517b19b7774d424  docs/continuity/PROJECT-BRIEF.md
+2d696b55cbbfaca1dbeb3120f3010898b78e3cab14b32a3e8ced55d046e4c82b  docs/continuity/sessions/2026-12-17-035.md
+3b8d3e45d497ac8f863debc7bdd0bd6a8f2abfd5cfaa838c678a301c285267fd  .qa/MUSKOX-site.zip
+3c79082c71d84861cbe4fec5b278d9e4ab7927162da2fa28525b2722e51f210c  out/index.html
+e0bdd8e61f57d7a88a03e0433e9ba8e18b8e3197b2514c07140b2b2441dfd7d0  out/_next/static/chunks/app/page-ae2824dcd1e0020c.js
+bc1350e53470f5ca7ce501bd8db668e7271af9ad8252f2f154da1f2432319e65  .qa/timing35.cjs
+3c79082c71d84861cbe4fec5b278d9e4ab7927162da2fa28525b2722e51f210c  .qa/live35.html
+e0bdd8e61f57d7a88a03e0433e9ba8e18b8e3197b2514c07140b2b2441dfd7d0  .qa/live35.js
+```

@@ -85,3 +85,7 @@ Happ and sing-box were running. Happ's per-app direct setting displayed Windows 
 [Live site](https://muskox.weswapx.com/) serves the static export of b1372d42e98b02fc846e048c178411100146b847. Both GitHub branches were verified at that source revision before continuity updates. HTTPS root matched the packaged HTML. Health, JS gzip, audio range, web server syntax, exchange web response and unchanged exchange configuration checks passed. Dedicated rollback copies are outside the web root. No current old-domain host configuration. The old DNS A record still resolves and no signed-in Vira panel was available.
 
 See [032](sessions/2026-12-17-032.md) and [033-034](sessions/2026-12-17-033.md). The final touch simulation reached all 12 destinations. Heavy software rendering still shows intermittent stalls. Physical devices remain unmeasured. Local tests and SSH session ended.
+
+## Mobile transition release - 2026-12-17 16:35 UTC
+
+Production serves e665d043544d8fb3e7558c9e31a8ddb9d9c41c24. Public HTML and page JS matched the local static export. Verified all seven chapters in both directions in mobile emulation. [Measurements and release checks](sessions/2026-12-17-035.md).

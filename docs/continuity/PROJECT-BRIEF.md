@@ -57,3 +57,7 @@ Confirmed by Sina. Publish the current MUSKOX site at https://muskox.weswapx.com
 ## Loading and touch navigation - 2026-12-17
 
 Sina reconfirmed https://muskox.weswapx.com/ and prioritized mobile scroll responsiveness, preserving the cinematic scenes. The opening loader should cover image preparation. Persian must display with the intended fonts on first switch. Check the original emblem in chapters 3 and 7 on the live site.
+
+## Mobile pacing - 2026-12-17
+
+Sina confirmed that overly fast transitions hurt the experience. Preserve immediate touch feedback while giving the camera movement enough time to play, even for long swipes. The current 2.1-2.3 s glide after a typical swipe is a tuning choice, pending feedback.
