@@ -108,3 +108,9 @@ Intended reply «سینا، اسلاید دوم رو بدون عکس پس‌زم
 ## 021 — Free-only Ask MUSKOX, 2026-12-17 Tehran
 
 [Owner prompt, implementation, failures, checks and intended reply](sessions/2026-12-17-021.md). [97eef64](https://github.com/mmovasseghi/MUSKOX/commit/97eef64d0b8d4c9fe49a1e6b11193783009856e6) replaces the gateway route with an on-device bilingual guide. Independent preview verified. No production cutover.
+
+## 022 — Local shutdown, 2026-12-17 Tehran
+
+Owner request «کاپیوتر منو خاموش کن». At 2026-12-17 03:42:39 UTC Windows accepted the local shutdown request with a 60-second countdown. Completion cannot be observed after power-off. No website changes.
+
+Intended reply «خاموش شدن کامپیوتر با مهلت ۶۰ ثانیه‌ای زمان‌بندی شد. فایل‌های بازت رو همین حالا ذخیره کن. برای لغو، Win + R رو بزن و shutdown /a رو اجرا کن.»
