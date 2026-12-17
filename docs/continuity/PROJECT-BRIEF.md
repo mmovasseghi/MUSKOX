@@ -61,3 +61,7 @@ Sina reconfirmed https://muskox.weswapx.com/ and prioritized mobile scroll respo
 ## Mobile pacing - 2026-12-17
 
 Sina confirmed that overly fast transitions hurt the experience. Preserve immediate touch feedback while giving the camera movement enough time to play, even for long swipes. The current 2.1-2.3 s glide after a typical swipe is a tuning choice, pending feedback.
+
+## Language and motion - 2026-12-17
+
+Confirmed by Sina. Start in Persian on every fresh page load, with English available. Preserve the improved pacing and prioritize smooth phone rendering, especially the first two transitions. Validate actual frame timings and retain the full effects.

@@ -166,3 +166,7 @@ Owner clarified that the VPN should stay enabled while SSH uses the ordinary con
 ## 035 - Mobile transition timing - 2026-12-17 Tehran
 
 [Owner prompt, decision, measurements, deployment and intended reply](sessions/2026-12-17-035.md). The old timing rushed past the scene on a long swipe. Published e665d04 and verified forward, backward, cancelled and interrupted gestures. Physical phone confirmation remains open.
+
+## 036 - Persian entry and smoother opening camera moves - 2026-12-17 Tehran
+
+[Owner prompt, testing, deployment, evidence and intended reply](sessions/2026-12-17-036.md). Published 739196f with the Persian default, new opening camera paths, continuous frost streams and lower-cost mobile compositing. A live phone simulation passed 14 adjacent moves. Frame timing still needs physical device testing.
