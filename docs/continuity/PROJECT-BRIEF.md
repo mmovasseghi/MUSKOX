@@ -45,3 +45,7 @@ Sina requires a free-only guide customized for MUSKOX. DeepSeek is optional. No 
 ## Second Instinct revision — 2026-12-17
 
 Sina rejected the blue filament portrait with glowing white eyes in the screenshot. He asked for a more attractive design. Keep the previous requirements for a live, mobile-first subject with no photographic backdrop in chapter two. The blue-metal mane, recurved horns, warm eyes and eclipse are creative choices pending his review.
+
+## Seven chapters and mobile priority — 2026-12-17
+
+Confirmed by Sina in [024](sessions/2026-12-17-024.md). Use ماسک آکس, وی سوآپ and ویکت in Persian. Sina’s title is مدیر ارشد فناوری و توسعه نرم‌افزار. Credit the team for designing and building WeSwapX. Keep the programming and teaching dates ۱۳۹۴ and ۱۳۹۶. Use bold Persian display type, animated links, conversation bubbles and typing feedback, and offer the approved contact actions in both the guide and closing chapter. Keep contact values outside version control. Improve the ox’s face and bidirectional formation, replace the music and optimize phones without dropping features. Lalezar, the new writing, the particle treatment and the chosen track are creative decisions for review. Real device performance remains a test goal.

@@ -182,3 +182,62 @@ c67be7d5417715216f560d8a1844a297e4d59354cd46775daa348071318510dd  components/oxS
 55e8c7db8d94cc0ee09b5922ed8de8e22bcd20495fa3a45d9b031f49d39eb99e  docs/continuity/STATE.md
 450a666edebcaae5a35385eb1091730dda14355790cd04fdc73b05ccf5f5e1d5  docs/continuity/sessions/2026-12-17-023.md
 ```
+
+## 024 — 2026-12-17 — Bilingual release candidate
+
+- [cef4119](https://github.com/mmovasseghi/MUSKOX/commit/cef41192b470ede91b813438f6390a7a263508d7). App, guide, tests, shaders, styles, build options and documentation authored in this session from the existing project and owner feedback. Fontsource Lalezar Arabic 400 via npm package @fontsource/lalezar, [upstream](https://github.com/BornaIz/Lalezar), OFL. The release archive includes the four Fontsource license files.
+- public/veil.mp3 is a local stereo 48 kHz MP3 transcode of the loop FLAC in the [CC0 archive](https://opengameart.org/sites/default/files/synth-thetic_-_beyond_the_frozen_veil_-_cc0.7z) of [Beyond the Frozen Veil](https://opengameart.org/content/beyond-the-frozen-veil) by Synth-thetic. Encoded with soundfile. The stream is 1,265,592 bytes. The visual clock divides the loop into 256 beats.
+- public/*-portrait.webp derived from the corresponding public/*.webp originals with Sharp, 968×941 crop, quality 88, effort 6. Horizontal alignments for aurora, glacier, muskox and vault were 70%, 50%, 76% and 70%. Original files retained.
+- Local-only .qa/MUSKOX-site.zip contains the static build from out/ plus font license notices. Serve its contents at the origin root. Local .qa/remotem*.jpg captures are Chrome preview checks at 390×844. Bundle and captures can contain owner-approved contact values. Do not commit them.
+- SHA-256 of canonical Git blob bytes for changed files excluding this inventory, followed by local delivery and verification artifacts.
+
+```text
+f507ec45470e9cfc2604f4c131c373184b6ec9870b503529ac62bfac35faad97  .gitignore
+5c1aaec13af6efaad5bc2b8a4c8a8e492d045f61cd48bfb45e1eb28270ba842d  README.md
+e10c199186fed2c9a0f19b212b408093a5106064fec850e635c89a0bf6169966  app/globals.css
+0cc5c07a5922bdab0fba0a9771f1179ce46edbfcd92a05598f1a19c735daa50a  app/layout.tsx
+1f5d3d529365877b8afd1ca9b75ce24020b1fad77e45c607cd270ebfd5fb3e8f  app/page.tsx
+bd0da3abbd8c936ec81e2aa15177a19aebb4099bbdbb235b1ee3e2d1e99ae99b  components/Ascent.tsx
+e3d4c97124e160b219de37f5c2176a5fa67a4e98981714957af731efda9ea2f7  components/Guide.tsx
+578366f0ee6791f95006240042f330644f02fe06e9f73cb9e610f9047793f582  components/Instinct.tsx
+0747157c38a72e8ee32cc322b6131ff3548bcd144bd940d303eaa1143ccf6162  components/Links.tsx
+bcadca727eed4d5f8e56418f0f885303de710246295e340d76301b7ac29a02f9  components/QuietOx.tsx
+4de94b9163928982e4f2f694afd8f308b6700882c360f7823e76eef4e1b2e0f7  components/Sound.tsx
+6957e68e84a20f5abf67ecb6e592dd12b3fea721969b793ff1acaac5f39657c0  components/Vault.tsx
+b26c2a7e0453d08432e6034352766a5e498c736034db23231fb85a254ae41c90  components/Weather.tsx
+77e1c61b9e872083015b8099a1964b2ca18e9a8dc34f2eb9c1a38ffc21e4990e  components/World.tsx
+785d811553845b229d48eaebea722958fa3af21b094942f834a2182bdc05ac46  components/directScroll.ts
+2b114a73f77b801d3caaa107b4f1829c093a171a407483fb4958b6b87f85c5ff  components/ox.test.mjs
+16f762d3478431c3aa6e7c8b19c414a0c62ceafbf6c5dec25b2cda44d40b4468  components/ox.ts
+3949e39ec9e4242400e013a3640cfd111adf3330babe02284addcf6f2d10d1d9  components/oxShaders.ts
+7cc55e578e4deaaa350aeacd05bdb5fdc82a5deb1af1c020cbdb5d7d441fe542  components/score.ts
+38a9fa30c317d21993a1d7da23e16c12f76d18692308163996b0615407f4e526  docs/continuity/HISTORY.md
+da0641ba85c2ecb8effe9249742c21de0106ff82f57dc29336965f9a7ae30616  docs/continuity/PROJECT-BRIEF.md
+b54c34d8ed2ef7e93c9b59a0669a6fed690e7975688eb0c77571de9d0bf9d513  docs/continuity/STATE.md
+d6e97f7e5950c3adebd4a880745f2b7098c25cddbc73c71cc07d8c6482c6e6a3  docs/continuity/sessions/2026-12-17-024.md
+e322c60b880d793a8485d918d79b92687f5ec71e083094b3793584e77aab1d7c  lib/guide.test.mjs
+0e424fe608757ef4614d0576d5eaf52b7243c7e5321d787d1fbb6ec5325ce3e9  lib/guide.ts
+75b0fb7c25a5aa38897f78b32fbdf581d0f09fda153def22c2b08623b36e5af0  lib/story.ts
+46281c275d074761458370dad5b9d4538c96edc354542cb023c9be027830ac51  lib/topics.ts
+d00dcf6f376b66602aebc9e444084707c187aacaadf411b5b55c60aee1879054  next.config.ts
+61d734cfe666187f7f1600ca69fa429d1bd86ff65eec941d358505423c65d171  package-lock.json
+80db76ebc1999b2341061e805c51ebd3c36c660bab10ddb5926fe6385606f45f  package.json
+72c9e55719b8ae178d6257ca87207a612a7eb8f21f1a8a99b95c42920a0a1a65  public/aurora-portrait.webp
+a68d0b9c52269b217474a7a85c27ab9ad9a834086036fda33feb7cda094675cd  public/glacier-portrait.webp
+ee31ff282fb3ad445ee7abc6c27c5989c0399b892a671a68770482cd4654fa2e  public/muskox-portrait.webp
+5be27e9ee55c0b24229fbefe3648319d31ce2e2b1a0a2376280ef6f4c43622f8  public/vault-portrait.webp
+13503b4892f16b9bf0a2b74777b1e9cd1f12d589e8eed9b8db1993e01590708a  public/veil.mp3
+9bd3359b77b95b1db324a3c84fb8ec591ce767c69197846e5733f9a26fc36d1f  .qa/MUSKOX-site.zip
+f4689ca91661501e056be248976296ce62bfd67730520807365c40b78226b94e  .qa/remotemasknew.jpg
+843b9a9b2d26dccc8ae6a24bb977e6aec8f8420df2cb6ad7dd2ffe79c5518d4b  .qa/remotemchatnew.jpg
+8a5cf5a5d6902ee90a5b490fd01481a49fa5b58acf9edf1faebbdb4ec1690f2e  .qa/remotemfx0.75.jpg
+6b700fb35f108f1a30ce695aad57a6ed23140013cd2065a8c9448b550f0d9d98  .qa/remotemfx1.22.jpg
+3c233fe7319e015c58e9cd61dcdf144b986d5ce148b7b1abd83a4d97b7360151  .qa/remotemhero.jpg
+fc9229f578bdcfded20c504a9de3e3838560ea302103893db4d4939b2a823a3c  .qa/remotemmotion2.jpg
+469441bf8e0125c70bbe5ec9cbed9dcae00f36f774994d5002db80c029b210c0  .qa/remotemmotion3.jpg
+2192554d325d11643fcde9a0021d2edc69c35333a678c5a8a51a9cd06557dd96  .qa/remotemmotion4.jpg
+08a446f56b25dea058dd4e485d2265c467fbc6fec0c2425126c829546ba67587  .qa/remotemmotion5.jpg
+195f54a0e82632a10f735cc8742f35d000fa88a7e85aadf026ed50538758199d  .qa/remotemmotion6.jpg
+58f805ae65a248f93260d396cb11a3ea8e281d69ad137875d1967aab636cb76d  .qa/remotemox2.jpg
+ea937c938525266f8d30e5fc98ab443c4f37249fba839afabcc284a1e480d731  .qa/remotemreturn24.jpg
+```

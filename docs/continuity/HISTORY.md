@@ -118,3 +118,7 @@ Intended reply «خاموش شدن کامپیوتر با مهلت ۶۰ ثانی�
 ## 023 — New Instinct sculpture, 2026-12-17 Tehran
 
 [Owner prompt, visual decisions, checks and intended reply](sessions/2026-12-17-023.md). [e8e3077](https://github.com/mmovasseghi/MUSKOX/commit/e8e30778ef9498143cc5656737119b0440bd0260) replaces the rejected filament face with a three-dimensional blue-metal musk ox, animated halo and a new still renderer. Owner review pending.
+
+## 024 — Seven chapters, mobile, music and contact — 2026-12-17 Tehran
+
+[Sanitized prompt, decisions, artifacts, fixes, checks, pending items and intended reply](sessions/2026-12-17-024.md). [cef4119](https://github.com/mmovasseghi/MUSKOX/commit/cef41192b470ede91b813438f6390a7a263508d7) updates both languages, typography, chat, the procedural ox, music and static delivery. Independent Vercel preview verified. Public release pending.
