@@ -49,3 +49,7 @@ Sina rejected the blue filament portrait with glowing white eyes in the screensh
 ## Seven chapters and mobile priority — 2026-12-17
 
 Confirmed by Sina in [024](sessions/2026-12-17-024.md). Use ماسک آکس, وی سوآپ and ویکت in Persian. Sina’s title is مدیر ارشد فناوری و توسعه نرم‌افزار. Credit the team for designing and building WeSwapX. Keep the programming and teaching dates ۱۳۹۴ and ۱۳۹۶. Use bold Persian display type, animated links, conversation bubbles and typing feedback, and offer the approved contact actions in both the guide and closing chapter. Keep contact values outside version control. Improve the ox’s face and bidirectional formation, replace the music and optimize phones without dropping features. Lalezar, the new writing, the particle treatment and the chosen track are creative decisions for review. Real device performance remains a test goal.
+
+## Production domain — 2026-12-17
+
+Confirmed by Sina. Publish the current MUSKOX site at https://muskox.weswapx.com/ on his server, remove the prior MUSKOX site and its old-domain host configuration, and preserve the WeSwapX application and infrastructure. The domain change is authorized. Server and DNS access must be checked before cutover.

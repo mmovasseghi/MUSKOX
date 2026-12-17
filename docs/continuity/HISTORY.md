@@ -122,3 +122,7 @@ Intended reply «خاموش شدن کامپیوتر با مهلت ۶۰ ثانی�
 ## 024 — Seven chapters, mobile, music and contact — 2026-12-17 Tehran
 
 [Sanitized prompt, decisions, artifacts, fixes, checks, pending items and intended reply](sessions/2026-12-17-024.md). [cef4119](https://github.com/mmovasseghi/MUSKOX/commit/cef41192b470ede91b813438f6390a7a263508d7) updates both languages, typography, chat, the procedural ox, music and static delivery. Independent Vercel preview verified. Public release pending.
+
+## 025 — Requested server and domain cutover — 2026-12-17 Tehran
+
+[Sanitized owner request, verified GitHub update, access failures and intended reply](sessions/2026-12-17-025.md). Both repository branches now point to the release candidate. The requested server cutover remains pending because SSH does not send a server banner and the new hostname returns NXDOMAIN. No server changes were made.
