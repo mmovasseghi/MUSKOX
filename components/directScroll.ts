@@ -1,13 +1,14 @@
 import type { RefObject } from "react";
 import { gsap } from "gsap";
 import { dragPreview, travelProgress, travelSeconds } from "./touchMotion";
+import { advanceReveal, landing, smooth } from "./choreography";
 
 function ease(a:number, b:number, value:number) {
   const x = Math.max(0, Math.min(1, (value-a)/(b-a)));
   return x*x*(3-2*x);
 }
 
-export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i:number)=>void){
+export function directScroll(stage:RefObject<number>, reveal:RefObject<number>, reduced:boolean, select:(i:number)=>void){
   const plates = Array.from(document.querySelectorAll<HTMLElement>(".plate"));
   const light = document.querySelector<HTMLElement>(".exposure")!;
   const shade = document.querySelector<HTMLElement>(".chapter-shade")!;
@@ -86,7 +87,7 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
     const dt=Math.min(now-lastTick,350)/1000;
     lastTick=now;
     const delta=target-stage.current;
-    if(!dirty && !delta && !drag?.dy)return;
+    if(!dirty && !delta && !drag?.dy && reveal.current===1)return;
     dirty=false;
     const gap=Math.abs(delta);
     let t=stage.current;
@@ -95,21 +96,23 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
       const progress=dragPreview(drag.dy,height);
       const aim=Math.min(last,Math.max(0,drag.origin+progress));
       // Interpolate sparse touch samples without delaying the first response.
-      if(Math.abs(aim-t)<.0001)return;
+      if(Math.abs(aim-t)<.0001 && reveal.current===1)return;
       t+=(aim-t)*(1-Math.exp(-dt*32));
       speed=0;
+    }else if(paged && !gap){
+      flight=undefined;
     }else if(paged){
       // Retarget from the current pose, never queue or lock out new input.
       if(!flight||flight.to!==target){
-        const opening=Math.max(target,t)<=2 && gap>.3 && gap<=1;
+        const opening=gap>.3 && gap<=1;
         flight={from:t,to:target,elapsed:0,duration:travelSeconds(gap),opening};
       }else{
-        // A late frame must not jump across the horn reveal.
+        // Don't jump across the entire camera move on a missed frame.
         flight.elapsed+=flight.opening?Math.min(dt,.07):dt;
       }
       const progress=travelProgress(flight.elapsed,flight.duration,flight.opening);
       t=flight.from+(flight.to-flight.from)*progress;
-      if(progress===1||!gap){t=target;flight=undefined;}
+      if(progress===1){t=target;flight=undefined;}
     }else{
       // Integrate in short steps to keep reversals stable on missed frames.
       const steps=Math.max(1,Math.ceil(dt*30)), slice=dt/steps;
@@ -129,11 +132,20 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
     }
     stage.current=t;
     const next=Math.round(t);
-    if(next!==active){active=next;select(next);}
+    if(next!==active){
+      reveal.current=active===-1||reduced?1:0;
+      active=next;
+      select(next);
+    }
+    // Pass intermediate chapters without starting a partial assembly on
+    // menu jumps or fast successive swipes.
+    if(next===Math.round(target))reveal.current=advanceReveal(reveal.current,t,dt);
+    const build=reveal.current;
     const phase=t%1;
     if(t<=1||shade.style.opacity!=="1")shade.style.opacity=String(reduced?Number(next>0):ease(.12,.79,t));
-    const opening=paged&&t<2;
-    light.style.opacity=reduced?"0":String(Math.pow(Math.sin(phase*Math.PI),opening?6:10)*(opening?.19:.33));
+    const opening=touch.matches;
+    const travel=smooth((Math.abs(t-next)-landing)/(.5-landing));
+    light.style.opacity=reduced?"0":String(travel*travel*(opening?.17:.21));
     light.style.transform="translate3d("+((phase-.5)*30)+"%,0,0)";
     plates.forEach((plate,i)=>{
       const d=t-i, distance=Math.abs(d), box=boxes[i];
@@ -142,22 +154,27 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
       sections[i].classList.toggle("is-near",visible);
       plate.style.visibility=visible?"visible":"hidden";
       if(!visible){box.style.visibility="hidden";return;}
-      const enter=ease(0,.7,-d), leave=ease(0,.7,d);
+      const entering=i===active&&build<1;
+      const enter=smooth((-d-.04)/.66), leave=smooth((d-.04)/.66);
       plate.style.opacity=String(reduced?Number(i===active):1-ease(.29,.68,distance));
       const bank=[-3,5,-9,3,12,-6,0][i];
       const zoom=opening?1+leave*(i===0?.45:.36)+enter*.28:1+leave*[.74,.9,.56,.86,1,.67,0][i]+enter*.44;
-      plate.style.transform=reduced?"":"scale("+zoom+") rotate("+(bank*(leave-enter))+"deg)";
+      const focus=entering&&i===0?1-smooth(build):0;
+      plate.style.transform=reduced?"":"scale("+(zoom+focus*.12)+") rotate("+(bank*(leave-enter)*.65)+"deg)";
       const shift=Math.max(0,Math.min(heights[i]-height,y-offsets[i]));
       const pin=y-offsets[i]-shift;
-      const fade=reduced?1:1-ease(.102,.455,distance);
+      const arrival=entering?smooth((build-.1)/.6):1;
+      const fade=reduced?1:arrival*(1-ease(.102,.455,distance));
       box.style.visibility=fade>0?"visible":"hidden";
       box.style.opacity=String(fade);
       box.style.transform=reduced?"":"translate3d(0,"+(pin-d*height*(opening?.082:.19))+"px,0)";
       box.style.filter=touch.matches||fade===1||!fade?"":"blur("+((1-fade)*10)+"px)";
       if(i>0)rows[i].forEach((row,j)=>{
-        const delayed=ease(.04,.47,distance*(1+j*.21));
+        const stagger=entering?1-smooth((build-.12-j*.055)/.48):0;
+        const delayed=Math.max(stagger,ease(.04,.47,distance*(1+j*.21)));
         const x=opening?12:55, rise=opening?15:42;
-        row.style.transform=reduced?"":"translate3d("+(-delayed*x)+"px,"+(-Math.sign(d)*delayed*rise)+"px,0)";
+        row.style.opacity=String(1-stagger);
+        row.style.transform=reduced?"":"translate3d("+(-delayed*x)+"px,"+((entering?1:-Math.sign(d))*delayed*rise)+"px,0)";
       });
     });
   }

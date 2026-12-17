@@ -109,7 +109,8 @@ export function Vault({stage}:{stage:RefObject<number>}){
     const b=beat();
     const rise=smooth(-d,.04,.37);
     book.current.rotation.set(.38+.08*sin(b*PI/4),.19*sin(b*.48),.025*cos(b*.76));
-    book.current.position.y=-1.53+.06*sin(b*.78)-rise*1.9;
+      book.current.position.y=-1.53+.06*sin(b*.78)+rise*.83;
+      book.current.scale.setScalar(1-.76*rise);
     medals.current.children.forEach((m,i)=>{
       const side=i*2-1, pulse=cos(b*PI/4)*side;
       const open=1-smooth(-d,.012+i*.055,.22+i*.06);

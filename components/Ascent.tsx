@@ -26,7 +26,8 @@ function CodeGate({stage}:{stage:RefObject<number>}){
     const b=beat();
     portal.current.rotation.y=.27*sin(b*PI/4);
     portal.current.children[0].rotation.z=b*PI/4;
-    portal.current.scale.setScalar(1+.05*cos(b*2*PI));
+    const light=1-smoothstep(3-stage.current,.01,.17);
+    portal.current.scale.setScalar(light*(1+.05*cos(b*2*PI)));
   });
   return <group ref={portal} position={[0,2.21,.014]}>
     <group>
@@ -64,9 +65,12 @@ export function Ascent({stage}:{stage:RefObject<number>}){
       path(ahead,f+.001,arm,b);
       ahead.sub(part.position);
       const loose=1-open+fly;
-      part.position.multiplyScalar(1+loose*1.5);
-      part.position.y+=3.4*(fly+open-1)+wave*.073;
-      part.rotation.set(loose*PI,Math.atan2(ahead.x,ahead.z),.11*sin(f*13+b*.5)+loose*2.4);
+      // Wind each tread from the central shaft into its final radius.
+      const radius=.14+.86*open;
+      part.position.x*=radius;
+      part.position.z*=radius;
+      part.position.y+=.48*(fly+open-1)+wave*.073;
+      part.rotation.set(loose*PI,Math.atan2(ahead.x,ahead.z)+loose*PI,.11*sin(f*13+b*.5)+loose*2.4);
       const size=(1-.45*f)*open*(1-fly);
       part.scale.set((1+wave*.18)*size,size,size*(1.25-.55*f));
       part.updateMatrix();

@@ -29,14 +29,16 @@ export function Signature({stage}:Shot){
     return ()=>{image.removeEventListener("load",upload);map.dispose();};
   },[map,gl]);
   const mat=useRef<THREE.ShaderMaterial>(null!);
-  const uniforms=useMemo(()=>({emblem:{value:map},time:{value:0},opening:{value:0}}),[map]);
+  const uniforms=useMemo(()=>({emblem:{value:map},time:{value:0},opening:{value:0},closing:{value:0}}),[map]);
   const rays=useRef<THREE.Group>(null!);
   useFrame(()=>{
     const d=Math.min(Math.abs(stage.current-2),Math.abs(stage.current-6));
     if(d>.7)return;
     const t=beat()*.625;
     mat.current.uniforms.time.value=t;
-    mat.current.uniforms.opening.value=1-smooth(d,.04,.58);
+    // The final signature starts at the tips and closes on the centre.
+    mat.current.uniforms.closing.value=stage.current>5?1:0;
+    mat.current.uniforms.opening.value=1-smooth(d,.025,.47);
     rays.current.position.y=.76+.53*Math.sin(t*.74);
     rays.current.scale.x=.74+.26*Math.cos(t*1.45);
   });
@@ -54,7 +56,7 @@ export function Signature({stage}:Shot){
   </>;
 }
 
-function Dial({radius:r, color, index}:{radius:number,color:string,index:number}){
+function Dial({radius:r, color, index,stage}:{radius:number,color:string,index:number}&Shot){
   const rot=useRef<THREE.Group>(null!), ticks=useRef<THREE.InstancedMesh>(null!);
   const N=index===0?144:72;
   useEffect(()=>{
@@ -72,9 +74,12 @@ function Dial({radius:r, color, index}:{radius:number,color:string,index:number}
   useFrame(()=>{
     if(!rot.current.parent?.parent?.visible)return;
     const t=beat()*.75;
+    const fan=smooth(Math.abs(stage.current-4),.085+.055*index,.36+.055*index);
+    rot.current.scale.setScalar(1-.93*fan);
+    rot.current.position.z=-.52*fan;
     const align=.42+.58*Math.pow(Math.sin(t*Math.PI/6),4);
     rot.current.rotation.set(([.39,1,-.83][index]+.46*Math.sin(t*.54+index))*align,
-      [.58,-.86,.66][index]*Math.cos(t*.46+index)*align,t*(index===1?-.68:.32+index*.21));
+      [.58,-.86,.66][index]*Math.cos(t*.46+index)*align+fan*1.4,t*(index===1?-.68:.32+index*.21));
   });
   return <group ref={rot}>
     <mesh rotation-x={Math.PI/2}>
@@ -120,14 +125,14 @@ export function Exchange({stage}:Shot){
     const d=stage.current-4;
     if(Math.abs(d)>.55)return;
     const b=beat();
-    core.current.rotation.set(.44*Math.sin(b*.39),d*4,b*.39);
-    core.current.scale.setScalar(1+.04*Math.cos(b*Math.PI)+.8*Math.abs(d));
+    core.current.rotation.set(.44*Math.sin(b*.39),d*2.2,b*.39);
+    core.current.scale.setScalar(1+.04*Math.cos(b*Math.PI));
   });
   return <>
     <group ref={core} position-z={-.95}>
-      <Dial radius={2.39} color={blue} index={0}/>
-      <Dial radius={1.97} color={amber} index={1}/>
-      <Dial radius={1.54} color={blue} index={2}/>
+      <Dial stage={stage} radius={2.39} color={blue} index={0}/>
+      <Dial stage={stage} radius={1.97} color={amber} index={1}/>
+      <Dial stage={stage} radius={1.54} color={blue} index={2}/>
       <mesh><icosahedronGeometry args={[1.27,1]}/><meshBasicMaterial wireframe transparent opacity={.21} color="#7abfff"/></mesh>
     </group>
     <group position-z={-.28}><Flare color="#117fff" width={3.4}/><Flare color={blue} width={5.8} height={.044}/></group>

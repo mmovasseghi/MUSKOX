@@ -32,6 +32,7 @@ export default function Page() {
   const ready=useCallback(()=>setPainted(true),[]);
   const fallback=useCallback(()=>{setGpu(false);setPainted(true);},[]);
   const stage = useRef(0);
+  const reveal = useRef(1);
   const modal = useRef<HTMLDialogElement>(null);
   const fa = lang === "fa", story = stories[lang];
   const dir = fa ? "rtl" : "ltr";
@@ -92,7 +93,7 @@ export default function Page() {
     return ()=>cancelAnimationFrame(id);
   },[prepared,painted]);
   useEffect(() => {
-    const stop = directScroll(stage, reduced, setIndex);
+    const stop = directScroll(stage, reveal, reduced, setIndex);
     return stop;
   },[reduced]);
   useEffect(()=>{
@@ -129,7 +130,7 @@ export default function Page() {
             decoding="async" fetchPriority={i===0?"high":"low"}/>
         </picture> )}
       <div className="shade"><div className="chapter-shade"/></div>
-      {gpu && !reduced && <Guard fail={fallback}><World stage={stage} onFailure={fallback} onReady={ready}/></Guard>}
+      {gpu && !reduced && <Guard fail={fallback}><World stage={stage} reveal={reveal} onFailure={fallback} onReady={ready}/></Guard>}
       {(!gpu||reduced||!painted) && <div className="lite">
         {index===1 && <QuietOx/>}
         {[2,6].includes(index) && <img src="/mark.webp" alt=""/>}

@@ -53,8 +53,9 @@ export function Wordmark({stage}:{stage:RefObject<number>}){
       const opening=THREE.MathUtils.smoothstep(Math.abs(d),.025+.015*Math.abs(i-2),.29+.021*i);
       const flip=Math.max(0,Math.sin((t-i*.18)*Math.PI/8))**32;
       letter.position.copy(center);
-      letter.position.x+=side*opening*2.6;
-      letter.position.y+=(i%2?1:-1)*opening*2.7;
+      const angle=i*Math.PI/3+side*opening*1.23;
+      letter.position.x+=(2.08*Math.cos(angle)-center.x)*opening;
+      letter.position.y+=(1.62*Math.sin(angle)-center.y)*opening;
       letter.position.z+=flip*.24-opening*1.58;
       letter.rotation.set(side*opening*3.4+flip*.29,side*opening*2.2,side*opening*.64);
       letter.scale.setScalar(1-opening*.77);
