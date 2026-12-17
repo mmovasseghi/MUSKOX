@@ -136,7 +136,7 @@ export default function Page() {
         <img alt="" src="/mark.webp" width="64" height="35"/> <bdi>{story[0][1]}</bdi>
       </button>
       <div className="controls">
-        <Sound fa={fa} stage={stage}/>
+        <Sound fa={fa} stage={stage} entered={entered}/>
         <button className="language" onClick={()=>setLang(fa?"en":"fa")} aria-label={fa?"Switch to English":"تغییر زبان به فارسی"}>
           <span aria-current={!fa}>EN</span><i>/</i><span aria-current={fa}>FA</span>
         </button>

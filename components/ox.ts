@@ -33,8 +33,11 @@ export function sculpt(mobile:boolean){
       }
     }
   }
+  // All vertices in a ring share its centre and tangent.
+  const centre=new THREE.Vector3(), tangent=new THREE.Vector3();
   patch(1,0,52,64,(u,v)=>{
-    const {x:w,y,z}=skull.getPoint(u);
+    if(v===0)skull.getPoint(u,centre);
+    const {x:w,y,z}=centre;
     const a=(v-.5)*tau,x=w*sin(a),r=Math.abs(x);
     const socket=exp(-(((r-.76)/.33)**2+((y-.24)/.255)**2));
     const ridge=.095*exp(-(((r-.38)/.22)**2+((y+.07)/.57)**2));
@@ -55,7 +58,8 @@ export function sculpt(mobile:boolean){
   for(const side of [-1,1]){
     // Broad joined boss, downward sweep and a recurved, fluted ivory tip.
     patch(side,1,mobile?122:184,mobile?32:52,(u,v)=>{
-      const p=sweep.getPoint(u),d=sweep.getTangent(u);
+      if(v===0){sweep.getPoint(u,centre);sweep.getTangent(u,tangent);}
+      const p=centre,d=tangent;
       const a=v*tau, bend=smoothstep(u,.04,.2);
       const flute=.032*sin(a*12+u*9)+.009*sin(a*24+u*18);
       const thick=lerp(.61,.358,smoothstep(u,.09,.44));
@@ -69,7 +73,8 @@ export function sculpt(mobile:boolean){
       const axis=curve(path);
       const twist=(phase-.5)*1.85;
       patch(side,kind,mobile?9:13,mobile?8:12,(u,v)=>{
-        const p=axis.getPoint(u),a=v*tau;
+        if(v===0)axis.getPoint(u,centre);
+        const p=centre,a=v*tau;
         const f=(.29+.71*smoothstep(u,0,.28))*(.87+.18*sin(u*PI))*(1-u**1.35)**.82;
         const x=cos(a)*width*f,z=(sin(a)+.19*Math.max(0,sin(a))**12)*depth*f;
         return [p.x+x*cos(twist*u)-z*sin(twist*u),p.y,p.z+z*cos(twist*u)+x*sin(twist*u)];
@@ -115,7 +120,11 @@ export function sculpt(mobile:boolean){
     lock([[.08,-1.29,1.41],[.3,-1.3,1.37],[.47,-1.25,1.28],[.62,-1.12,1.12]],.082,.051,.5,4);
   }
   // Fine guard hairs break up the silhouette of the thicker locks.
-  const hairs=new THREE.BufferGeometry(),lines:number[]=[],weights:number[]=[];
+  const hairs=new THREE.BufferGeometry(),lines:number[]=[],weights:number[]=[],segments:number[]=[];
+  function joinPrevious(){
+    const i=lines.length/3;
+    segments.push(i-1,i);
+  }
   for(const side of [-1,1]){
     for(let j=0;j<(mobile?600:1150);j++){
       const k=random(),a=random(),r=random(),chin=j%4===0;
@@ -123,13 +132,12 @@ export function sculpt(mobile:boolean){
       const end=chin?-2.67+.46*k+.49*r:-2.26+.93*k+.63*r;
       const z=chin?1.25-.28*k:.97-.68*k+.13*a;
       const gain=.034+.22*random()**5;
-      for(let step=0;step<12;step++){
-        for(const i of [step,step+1]){
-          const u=i/12;
-          const sway=sin(u*8+8*k+2*r)*u*.13+u*u*.27*(a-.5);
-          lines.push(side*(x+sway+u*(chin?.23:.11+.78*k)),lerp(y,end,u),z+.11*sin(u*5+2*k)-.23*u);
-          weights.push(u,gain,a);
-        }
+      for(let i=0;i<=12;i++){
+        if(i)joinPrevious();
+        const u=i/12;
+        const sway=sin(u*8+8*k+2*r)*u*.13+u*u*.27*(a-.5);
+        lines.push(side*(x+sway+u*(chin?.23:.11+.78*k)),lerp(y,end,u),z+.11*sin(u*5+2*k)-.23*u);
+        weights.push(u,gain,a);
       }
     }
   }
@@ -137,11 +145,14 @@ export function sculpt(mobile:boolean){
   for(const side of [-1,1])for(let j=0;j<82;j++){
     const k=random(),x=.43+.15*k,y=-.89-.29*k,length=.17+.36*random();
     const bend=.18*random(),gain=.04+.19*random();
-    for(let i=0;i<7;i++)for(const t of [i/7,(i+1)/7]){
+    for(let i=0;i<=7;i++){
+      if(i)joinPrevious();
+      const t=i/7;
       lines.push(side*(x+t*length),y+t*(.04-t*bend),1.56-.26*k+.1*sin(t*PI));
       weights.push(t,gain,k);
     }
   }
+  hairs.setIndex(segments);
   hairs.setAttribute("position",new THREE.Float32BufferAttribute(lines,3));
   hairs.setAttribute("weight",new THREE.Float32BufferAttribute(weights,3));
   const body=new THREE.BufferGeometry();

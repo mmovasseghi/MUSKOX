@@ -1,11 +1,32 @@
 """Package a local static export with gzip sidecars for Nginx."""
 import gzip
+import json
 from pathlib import Path
 from zipfile import ZipFile,ZIP_DEFLATED
 from hashlib import sha256
 out=Path("out")
 p=Path(".qa/MUSKOX-site.zip")
 p.parent.mkdir(exist_ok=True)
+
+# Discover chunks from this build. Fetch them alongside the first images,
+# without waiting for hydration and the WebGL capability check.
+manifest=json.loads(Path(".next/react-loadable-manifest.json").read_text())
+scene=next(item for key,item in manifest.items() if key.endswith(" -> ../components/World"))
+hints=[]
+for chunk in scene["files"]:
+    if chunk.endswith(".js"):
+        assert (out/"_next"/chunk).is_file()
+        hints.append(f'<link rel="preload" as="script" href="/_next/{chunk}" media="(prefers-reduced-motion: no-preference)">')
+for face in ("lalezar-arabic","vazirmatn-arabic"):
+    font,=(out/"_next/static/media").glob(face+"-*.woff2")
+    hints.append(f'<link rel="preload" as="font" type="font/woff2" crossorigin href="/{font.relative_to(out).as_posix()}">')
+index=out/"index.html"
+html=index.read_bytes()
+preload="".join(hints).encode()
+if preload not in html:
+    assert html.count(b"</head>")==1
+    index.write_bytes(html.replace(b"</head>",preload+b"</head>"))
+
 with ZipFile(p,"w",compression=ZIP_DEFLATED,compresslevel=9) as z:
     for f in sorted(out.rglob("*")):
         if f.is_file():

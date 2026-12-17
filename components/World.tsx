@@ -13,6 +13,30 @@ import { beat as audioBeat } from "./score";
 import { Drift } from "./Drift";
 
 type Props = {stage: RefObject<number>, onFailure:()=>void, onReady:()=>void};
+
+// Keep input and text moving on slow GPUs. Never queue a third frame
+// behind two unfinished ones. The next draw uses the newest camera pose.
+function FrameQueue(){
+  const pending=useRef<WebGLSync[]>([]);
+  const gl=useThree(state=>state.gl);
+  useEffect(()=>{
+    const context=gl.getContext() as WebGL2RenderingContext;
+    const queue=pending.current;
+    return ()=>{for(const fence of queue.splice(0))context.deleteSync(fence);};
+  },[gl]);
+  useFrame(({scene,camera})=>{
+    const context=gl.getContext() as WebGL2RenderingContext;
+    const queue=pending.current;
+    if(queue.length>=2){
+      if(context.clientWaitSync(queue[0],0,0)===context.TIMEOUT_EXPIRED)return;
+      context.deleteSync(queue.shift()!);
+    }
+    gl.render(scene,camera);
+    const fence=context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE,0);
+    if(fence)queue.push(fence);
+  },1);
+  return null;
+}
 function Flurry({mobile,stage}:{mobile:boolean,stage:RefObject<number>}) {
   const snow=useMemo(()=>{
     const count=mobile?420:1170;
@@ -85,7 +109,7 @@ function Scene({stage,onFailure,onReady}: Props) {
     let disposed=false;
     const frame=requestAnimationFrame(async()=>{
       try{
-        await gl.compileAsync(scene,camera);
+        if(gl.extensions.has("KHR_parallel_shader_compile"))await gl.compileAsync(scene,camera);
         if(disposed)return;
         // Compile alone leaves buffer uploads until the first swipe.
         const hidden:THREE.Object3D[]=[];
@@ -123,12 +147,12 @@ function Scene({stage,onFailure,onReady}: Props) {
     if(dt<.25 && !document.hidden){
       stats.samples++;
       stats.elapsed+=dt;
-      if(stats.elapsed>1.2){
+      if(stats.elapsed>1.2 && Math.abs(stage.current-Math.round(stage.current))<.002){
         const dpr=gl.getPixelRatio(),fps=stats.samples/stats.elapsed;
         // Vary pixel density only. All passes and motion remain intact.
         const min=mobile?.85:1, max=mobile?1.5:1.55;
         stats.fast=fps>56?stats.fast+1:0;
-        if(fps<46&&dpr>min)setDpr(Math.max(min,dpr-.2));
+        if(fps<46&&dpr>min)setDpr(Math.max(min,dpr-(fps<30?.35:.2)));
         else if(stats.fast>=3&&dpr<max&&dpr<window.devicePixelRatio){
           setDpr(Math.min(max,window.devicePixelRatio,dpr+.1));
           stats.fast=0;
@@ -192,6 +216,7 @@ function World(props:Props){
   const touch=useMemo(()=>navigator.maxTouchPoints>0,[]);
   return <Canvas camera={{position:[0,0,8],fov:42}} dpr={touch?[1,1.15]:[1,1.55]} gl={{alpha:true,antialias:!touch,powerPreference:"high-performance"}}>
       <Scene {...props}/>
+      {touch && <FrameQueue/>}
     </Canvas>;
 }
 

@@ -67,12 +67,13 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
     const dest=Math.min(last,Math.max(0,from+Math.sign(dy)));
     window.scrollTo({top:offsets[dest],behavior:"instant"});
     scroll();
+    paint(0,0);
   }
 
   let speed=0;
   function paint(_:number,ms:number){
     const delta=target-stage.current;
-    if(!dirty && !delta)return;
+    if(!dirty && (!delta||drag?.dy))return;
     dirty=false;
     const dt=Math.min(ms,100)/1000;
     const gap=Math.abs(delta);

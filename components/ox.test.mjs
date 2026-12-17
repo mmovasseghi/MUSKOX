@@ -16,7 +16,8 @@ for (const mobile of [false, true]) {
     }
     const {body, hairs, motes}=model;
     const {position, detail}=body.attributes;
-    assert.equal(hairs.attributes.position.count % 2, 0);
+    assert.equal(hairs.index.count,4*((mobile?600:1150)*12+82*7));
+    assert.ok(hairs.index.array.every(i=>i<hairs.attributes.position.count));
     assert.ok(motes.attributes.seed.count >= 3500);
     assert.equal(model.frost.attributes.seed.count, mobile ? 12000 : 24000);
     assert.equal(body.index.count % 3, 0);

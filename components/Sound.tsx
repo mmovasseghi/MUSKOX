@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { soundtrack } from "./score";
 
-export default function Sound({fa,stage}:{fa:boolean,stage:RefObject<number>}){
+export default function Sound({fa,stage,entered}:{fa:boolean,stage:RefObject<number>,entered:boolean}){
   const enabled=useRef(true);
   const startRef=useRef<()=>void>(()=>{});
   const [status,setStatus]=useState<"ready"|"on"|"off">("ready");
@@ -30,7 +30,8 @@ export default function Sound({fa,stage}:{fa:boolean,stage:RefObject<number>}){
     const events=["pointerdown","touchend","click","keydown"];
     events.forEach(type=>window.addEventListener(type,start,{capture:true,passive:true}));
     document.addEventListener("visibilitychange",start);
-    start();
+    // Keep gesture listeners active during loading, but let the initial
+    // scene use the network before attempting autoplay.
     return ()=>{
       disposed=true;
       events.forEach(type=>window.removeEventListener(type,start,true));
@@ -39,6 +40,7 @@ export default function Sound({fa,stage}:{fa:boolean,stage:RefObject<number>}){
       audio.dispose();
     };
   },[stage]);
+  useEffect(()=>{if(entered)startRef.current();},[entered]);
   function toggle(){
     enabled.current=status!=="on";
     startRef.current();
