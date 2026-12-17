@@ -67,3 +67,7 @@ Owner requested publication on the new MUSKOX hostname and removal of the old MU
 ## Connection recheck — 2026-12-17 Tehran
 
 The requested new hostname now resolves to the supplied server address in a fresh local DNS query. OpenSSH port 22 still times out during banner exchange. Authentication and server inspection remain blocked. No server changes.
+
+## Local SSH route diagnosis — 2026-12-17 Tehran
+
+Windows route inspection showed the Happ sing-tun interface as the preferred default route and the ordinary Ethernet interface as the other route. Unbound OpenSSH originated from the tunnel and timed out before receiving a server banner. Binding OpenSSH to the Ethernet IPv4 reached host-key verification immediately. Adding a temporary host-specific Windows route required administrator permission and was rejected; no global route was changed. A private local script now discovers the current Ethernet IPv4 and invokes SSH with that address. The RSA fingerprint returned through SSH Easy differed from the RSA key presented by direct OpenSSH. The direct host key was removed from known_hosts pending independent verification. No password was sent through direct SSH and no server changes were made.

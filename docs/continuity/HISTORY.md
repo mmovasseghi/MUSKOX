@@ -134,3 +134,7 @@ Owner asked «الان نمیتونی به سرور وصل شی ؟». A fresh DN
 ## 027 — Browser SSH route — 2026-12-17 Tehran
 
 Owner reported that SSH Easy connects while local SSH does not. [Sanitized findings and intended reply](sessions/2026-12-17-027.md). Browser SSH established a session. No server command or modification was successfully executed from this chat. A separate open deployment conversation appears to be operating on the same host, so avoid overlapping changes.
+
+## 028 — Local SSH diagnosis — 2026-12-17 Tehran
+
+Owner requested fixing direct SSH from the Windows computer. [Diagnosis, local workaround and unresolved key check](sessions/2026-12-17-028.md). The Happ tunnel routes unbound SSH into a path that accepts TCP but sends no banner. Binding the Ethernet address reaches host-key verification immediately. No server changes.
