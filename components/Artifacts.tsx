@@ -19,8 +19,9 @@ export function Signature({stage}:Shot){
     const image=document.querySelector<HTMLImageElement>(".brand img")!;
     const texture=new THREE.Texture(image);
     texture.colorSpace=THREE.SRGBColorSpace;
+    texture.anisotropy=Math.min(4,gl.capabilities.getMaxAnisotropy());
     return texture;
-  },[]);
+  },[gl]);
   useEffect(()=>{
     const image=map.image as HTMLImageElement;
     function upload(){map.needsUpdate=true;gl.initTexture(map);}

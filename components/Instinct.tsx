@@ -17,7 +17,8 @@ export function Instinct({stage,mobile,tilt}:Props){
   const corona=useRef<THREE.Mesh>(null!);
   const model=useMemo(()=>sculpt(mobile),[mobile]);
   const shaders=useMemo(()=>{
-    const uniforms={t:{value:0},cut:{value:0},px:{value:1},blink:{value:1},portrait:{value:0}};
+    const puffs=Array.from({length:7},()=>new THREE.Vector4());
+    const uniforms={puffs:{value:puffs},t:{value:0},cut:{value:0},px:{value:1},blink:{value:1},portrait:{value:0}};
     const base={uniforms,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending};
     const body=new THREE.ShaderMaterial({uniforms,transparent:true,side:THREE.DoubleSide,
       forceSinglePass:true,vertexShader:bodyVertex,fragmentShader:bodyFragment});
@@ -27,14 +28,13 @@ export function Instinct({stage,mobile,tilt}:Props){
     const halo=new THREE.ShaderMaterial({...base,premultipliedAlpha:true,vertexShader:planeVertex,fragmentShader:coronaFragment});
     const eye=new THREE.ShaderMaterial({...base,premultipliedAlpha:true,vertexShader:planeVertex,fragmentShader:eyeFragment});
     const breath=new THREE.ShaderMaterial({...base,vertexShader:planeVertex,
-      fragmentShader:`varying vec2 st;uniform float cut,t;
+      fragmentShader:`varying vec2 st;uniform float cut;uniform vec4 puffs[7];
         void main(){
           float mist=0.;
           for(int i=0;i<7;i++){
-            float n=float(i),u=fract(t/6.+n*.032);
-            vec2 q=st+vec2(.24*u+.075*u*sin(t*4.+n*6.5),u*.94-.18*u*u);
-            float r=length(q*vec2(1.16,.74))/(.027+u*.31);
-            mist+=exp(-r*r)*smoothstep(.0,.14,u)*(1.-smoothstep(.16,.72,u));
+            vec4 puff=puffs[i];
+            vec2 q=(st+puff.xy)*vec2(1.16,1.)*puff.z;
+            mist+=exp(-dot(q,q))*puff.w;
           }
           gl_FragColor=vec4(.39,.73,1.,mist*.158*(1.-smoothstep(.0,.36,abs(cut))));
         }`
@@ -70,6 +70,18 @@ export function Instinct({stage,mobile,tilt}:Props){
       .16*Math.sin(t*.524)+tilt.x*.46+(mobile?.57:.81)*cut,.031*Math.sin(t*1.05)+cut*.17);
     corona.current.position.z=-1.96+.26*Math.sin(t*1.047);
     const u=shaders.uniforms;
+    // Both nostrils share the same seven moving density kernels. Compute
+    // offsets, radii and envelopes once per frame, independent of resolution.
+    if(breath.current.visible){
+      let active=false;
+      for(let i=0;i<u.puffs.value.length;i++){
+        const age=(t/6+i*.032)%1;
+        const gain=THREE.MathUtils.smoothstep(age,.0,.14)*(1-THREE.MathUtils.smoothstep(age,.16,.72));
+        u.puffs.value[i].set(age*(.24+.075*Math.sin(t*4+i*6.5)),age*(.94-.18*age),1/(.027+age*.31),gain);
+        if(gain>0)active=true;
+      }
+      breath.current.visible=active;
+    }
     u.t.value=t;
     u.cut.value=cut;
     u.portrait.value=mobile?1:0;

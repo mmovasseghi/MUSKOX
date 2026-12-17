@@ -11,7 +11,7 @@ function trace(){
   return [1,3,0,4,5,2].map(id=>{
     const shape=new THREE.Shape(contour(id));
     if(id===5)shape.holes.push(new THREE.Path(contour(6)));
-    const geo=new THREE.ExtrudeGeometry(shape,{depth:.12,bevelSegments:2,bevelSize:.004,bevelThickness:.012});
+    const geo=new THREE.ExtrudeGeometry(shape,{depth:.12,bevelSegments:3,bevelSize:.006,bevelThickness:.012});
     geo.computeBoundingBox();
     const center=geo.boundingBox!.getCenter(new THREE.Vector3());
     geo.translate(-center.x,-center.y,-center.z);

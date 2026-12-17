@@ -14,7 +14,7 @@ varying vec2 coords;
 uniform sampler2D emblem;
 uniform float time,opening,closing;
 void main(){
-  vec4 pixel=texture2D(emblem,coords);
+  vec4 pixel=texture2D(emblem,coords,-.32);
   if(pixel.a<.02)discard;
   float x=abs(coords.x-.5)*1.7+coords.y*.21;
   float shine=exp(-pow(abs(x-(time-floor(time/5.)*5.)*.46+.34)*16.,2.));

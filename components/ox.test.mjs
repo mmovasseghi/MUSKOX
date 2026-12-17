@@ -16,13 +16,15 @@ for (const mobile of [false, true]) {
     }
     const {body, hairs, motes}=model;
     const {position, detail}=body.attributes;
-    assert.equal(hairs.index.count,4*((mobile?600:1150)*12+82*7));
+    assert.equal(hairs.index.count,4*((mobile?850:1150)*12+82*7));
     assert.ok(hairs.index.array.every(i=>i<hairs.attributes.position.count));
     assert.ok(motes.attributes.seed.count >= 3500);
     assert.equal(model.frost.attributes.seed.count, mobile ? 12000 : 24000);
     assert.equal(body.index.count % 3, 0);
     assert.ok(body.index.array.every(i => i < position.count));
-    assert.ok(position.count < (mobile ? 32000 : 60000));
+    assert.ok(position.count < (mobile ? 42000 : 60000));
+    const hornVertices=detail.array.filter((kind,i)=>i%4===2 && kind===1);
+    assert.ok(hornVertices.length >= 2*145*53);
     // The quiet projection uses a 900 x 800 pixel depth buffer.
     const tips=[];
     for(let i=0;i<position.count;i++){

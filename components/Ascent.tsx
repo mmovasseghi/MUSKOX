@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { useLayoutEffect, useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -47,8 +47,14 @@ function CodeGate({stage}:{stage:RefObject<number>}){
 export function Ascent({stage}:{stage:RefObject<number>}){
   const stairs=useRef<THREE.InstancedMesh>(null!),rims=useRef<THREE.InstancedMesh>(null!);
   const comets=useRef<THREE.InstancedMesh>(null!),runners=useRef<THREE.Group>(null!);
-  const step=useMemo(()=>new RoundedBoxGeometry(1.04,.073,.242,1,.017),[]);
+  const step=useMemo(()=>new RoundedBoxGeometry(1.04,.073,.242,2,.018),[]);
   useEffect(()=>()=>step.dispose(),[step]);
+  // Allocate instanceColor before the hidden shader warm-up so the
+  // first visible frame uses the already compiled instanced program.
+  useLayoutEffect(()=>{
+    const white=new THREE.Color();
+    for(const ref of [stairs,rims,comets])ref.current.setColorAt(0,white);
+  },[]);
   const calc=useMemo(()=>({part:new THREE.Object3D(),ahead:new THREE.Vector3(),color:new THREE.Color()}),[]);
   useFrame(()=>{
     const d=stage.current-3;
@@ -101,7 +107,21 @@ export function Ascent({stage}:{stage:RefObject<number>}){
       <meshStandardMaterial metalness={.78} roughness={.21}/>
     </instancedMesh>
     <instancedMesh ref={rims} args={[undefined,undefined,count]} frustumCulled={false}>
-      <boxGeometry args={[1.045,.072,.245]}/><meshBasicMaterial toneMapped={false}/>
+      <boxGeometry args={[1.045,.072,.245]}/>
+      <shaderMaterial toneMapped={false}
+        vertexShader={`varying vec3 tint;varying vec2 face;
+          void main(){
+            tint=instanceColor;
+            face=uv;
+            gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+          }`}
+        fragmentShader={`varying vec3 tint;varying vec2 face;
+          void main(){
+            vec2 edge=min(face,1.-face);
+            float rim=1.-smoothstep(.0,1.2,min(edge.x/max(fwidth(face.x),.0001),edge.y/max(fwidth(face.y),.0001)));
+            gl_FragColor=vec4(tint*(.76+.24*face.y)+rim*(tint+.16),1.);
+            #include <colorspace_fragment>
+          }`}/>
     </instancedMesh>
     <instancedMesh ref={comets} args={[undefined,undefined,count]} frustumCulled={false}>
       <sphereGeometry args={[1,8,6]}/><meshBasicMaterial toneMapped={false}/>

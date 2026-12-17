@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { useLayoutEffect, useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { beat } from "./score";
@@ -29,12 +29,13 @@ function lettering(i:number){
     c.rotate(PI/36);c.fillRect(-2,-231,4,k%6?10:21);
   }
   c.textAlign="center";
-  c.font="700 50px Arial";
+  c.font="700 56px Arial";
   c.fillText(i?"OPENAI":"CLAUDE",0,-83);
   c.fillStyle="#fff";
   c.font="bold 152px Georgia";c.fillText("AI",0,54);
-  c.font="700 37px Arial";c.fillText(i?"Foundations":"Fluency",0,121);
+  c.font="700 44px Arial";c.fillText(i?"Foundations":"Fluency",0,121);
   const map=new THREE.CanvasTexture(canvas);
+  map.anisotropy=4;
   map.colorSpace=THREE.SRGBColorSpace;
   return map;
 }
@@ -91,7 +92,9 @@ function Leaf({index,stage}:{index:number;stage:RefObject<number>}){
         float aa=min(.4,.5*fwidth(row));
         float glyph=step(.13,x)*step(x,.87-.14*step(.6,sin(floor(row)*26.)))*step(.14,y)*step(y,.86)*(1.-smoothstep(.11-aa,.11+aa,line));
         page*=1.-glyph*.46;
-        if(min(min(x,1.-x),min(y,1.-y))<.014)page=ink;
+        float edge=min(min(x,1.-x),min(y,1.-y));
+        float width=.5*fwidth(edge);
+        page=mix(ink,page,smoothstep(.014-width,.014+width,edge));
         gl_FragColor=vec4(page,1.);
       }`}/>
   </mesh>;
@@ -102,7 +105,11 @@ export function Vault({stage}:{stage:RefObject<number>}){
   const book=useRef<THREE.Group>(null!),medals=useRef<THREE.Group>(null!);
   const ink=useRef<THREE.InstancedMesh>(null!);
   const part=useMemo(()=>new THREE.Object3D(),[]);
-  const color=useMemo(()=>new THREE.Color(),[]);
+  useLayoutEffect(()=>{
+    const color=new THREE.Color();
+    for(let j=0;j<sparks;j++)ink.current.setColorAt(j,color.set(colors[j%2]));
+    ink.current.instanceColor!.needsUpdate=true;
+  },[]);
   useFrame(()=>{
     const d=stage.current-5;
     if(Math.abs(d)>.51)return;
@@ -128,10 +135,8 @@ export function Vault({stage}:{stage:RefObject<number>}){
       part.scale.set(size,size*(j%9?1:4),size);
       part.updateMatrix();
       ink.current.setMatrixAt(j,part.matrix);
-      ink.current.setColorAt(j,color.set(colors[i]));
     }
     ink.current.instanceMatrix.needsUpdate=true;
-    if(ink.current.instanceColor)ink.current.instanceColor.needsUpdate=true;
   });
   return <>
     <group ref={book}>

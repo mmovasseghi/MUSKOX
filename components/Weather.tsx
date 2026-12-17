@@ -31,7 +31,21 @@ export function Weather({stage}:{stage:RefObject<number>}){
   return <mesh frustumCulled={false} renderOrder={5}>
     <planeGeometry args={[2,2]}/>
     <shaderMaterial ref={ref} depthTest={false} depthWrite={false} transparent uniforms={values}
-      vertexShader={`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`}
+      vertexShader={`
+        uniform float aspect,s;
+        varying vec2 v;
+        void main(){
+          v=uv;
+          // Outside the sweep, the ground band is the entire non-zero
+          // support of the fog. Preserve its screen UVs and skip empty tiles.
+          if(s==floor(s)){
+            float horizontal=step(1.,aspect);
+            float land=mix(.138,.236,horizontal);
+            float center=mix(.708,.5,horizontal)-land;
+            v.y=center+(uv.y-.5)*1.64*land;
+          }
+          gl_Position=vec4(v*2.-1.,0.,1.);
+        }`}
       fragmentShader={`
         uniform float aspect,s,t;
         uniform sampler2D noiseMap;

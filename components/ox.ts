@@ -57,7 +57,7 @@ export function sculpt(mobile:boolean){
 
   for(const side of [-1,1]){
     // Broad joined boss, downward sweep and a recurved, fluted ivory tip.
-    patch(side,1,mobile?122:184,mobile?32:52,(u,v)=>{
+    patch(side,1,mobile?144:184,52,(u,v)=>{
       if(v===0){sweep.getPoint(u,centre);sweep.getTangent(u,tangent);}
       const p=centre,d=tangent;
       const a=v*tau, bend=smoothstep(u,.04,.2);
@@ -72,7 +72,7 @@ export function sculpt(mobile:boolean){
     function lock(path:Point[],width:number,depth:number,phase=random(),kind=2){
       const axis=curve(path);
       const twist=(phase-.5)*1.85;
-      patch(side,kind,mobile?9:13,mobile?8:12,(u,v)=>{
+      patch(side,kind,mobile?10:13,mobile?9:12,(u,v)=>{
         if(v===0)axis.getPoint(u,centre);
         const p=centre,a=v*tau;
         const f=(.29+.71*smoothstep(u,0,.28))*(.87+.18*sin(u*PI))*(1-u**1.35)**.82;
@@ -126,7 +126,7 @@ export function sculpt(mobile:boolean){
     segments.push(i-1,i);
   }
   for(const side of [-1,1]){
-    for(let j=0;j<(mobile?600:1150);j++){
+    for(let j=0;j<(mobile?850:1150);j++){
       const k=random(),a=random(),r=random(),chin=j%4===0;
       const x=chin?.58*k:.78+.58*k,y=chin?-1.15:.46+k*.57;
       const end=chin?-2.67+.46*k+.49*r:-2.26+.93*k+.63*r;

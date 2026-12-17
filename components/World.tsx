@@ -1,8 +1,9 @@
 "use client";
-import { memo, useEffect, useMemo, useRef, type RefObject } from "react";
+import { memo, useState, useEffect, useMemo, useRef, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
+import { renderDensity } from "./renderDensity";
 import { Signature, Exchange } from "./Artifacts";
 import { Ascent } from "./Ascent";
 import { Vault } from "./Vault";
@@ -17,7 +18,7 @@ type Props = {stage: RefObject<number>, reveal: RefObject<number>, onFailure:()=
 
 // Keep input and text moving on slow GPUs. Never queue a third frame
 // behind two unfinished ones. The next draw uses the newest camera pose.
-function FrameQueue({stage,reveal}:Pick<Props,"stage"|"reveal">){
+function FrameQueue(){
   const pending=useRef<WebGLSync[]>([]);
   const gl=useThree(state=>state.gl);
   useEffect(()=>{
@@ -25,30 +26,12 @@ function FrameQueue({stage,reveal}:Pick<Props,"stage"|"reveal">){
     const queue=pending.current;
     return ()=>{for(const fence of queue.splice(0))context.deleteSync(fence);};
   },[gl]);
-  const stats=useRef({frames:0,elapsed:0,fast:0});
-  useFrame(({scene,camera,setDpr,size},dt)=>{
+  useFrame(({scene,camera})=>{
     const context=gl.getContext() as WebGL2RenderingContext;
     const queue=pending.current;
-    const sample=stats.current;
-    if(!document.hidden)sample.elapsed+=Math.min(dt,.25);
     if(queue.length>=2){
       if(context.clientWaitSync(queue[0],0,0)===context.TIMEOUT_EXPIRED)return;
       context.deleteSync(queue.shift()!);
-    }
-    // Only count frames submitted to the GPU. A busy fence can otherwise
-    // look like 60 fps and raise resolution during a heavy shot.
-    sample.frames++;
-    if(sample.elapsed>1.4 && Number.isInteger(stage.current) && reveal.current===1){
-      const dpr=gl.getPixelRatio(),fps=sample.frames/sample.elapsed;
-      const portrait=size.width<=size.height;
-      const min=portrait?.85:1, max=portrait?1.5:1.55;
-      sample.fast=fps>56?sample.fast+1:0;
-      if(fps<46&&dpr>min)setDpr(Math.max(min,dpr-(fps<30?.35:.2)));
-      else if(sample.fast>=3&&dpr<max&&dpr<window.devicePixelRatio){
-        setDpr(Math.min(max,window.devicePixelRatio,dpr+.1));
-        sample.fast=0;
-      }
-      sample.frames=sample.elapsed=0;
     }
     gl.render(scene,camera);
     const fence=context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE,0);
@@ -199,7 +182,7 @@ function Scene({stage,reveal,onFailure,onReady}: Props) {
       // Let the individual parts do the building at nearly their final
       // scale. A short light-up at the start prevents a hard visibility cut.
       const size=smooth(build/.19)*(1-.14*entry)*exit;
-      obj.scale.setScalar(size*(i===6?.81:1));
+      obj.scale.setScalar(size*(i===6?.93:i===2?1.035:1));
       obj.rotation.set(.06*Math.sin(t*.84)+entry*.085,
         Math.sin(t*.63)*.11+entry*(i===4?-.26:.14)+leaving*.36,
         (entry-leaving)*(i===4?.08:-.04));
@@ -207,7 +190,7 @@ function Scene({stage,reveal,onFailure,onReady}: Props) {
     });
   },-1);
   return <>
-    <Environment frames={1} resolution={64}>
+    <Environment frames={1} resolution={128}>
       <Lightformer intensity={7} position={[0,4,0]} rotation-x={Math.PI/2} scale={[9,3,1]}/>
       <Lightformer intensity={5} color="#52baff" position={[-4,1,0]} rotation-y={Math.PI/2} scale={[2,8,1]}/>
       <Lightformer intensity={7} position={[4,0,0]} rotation-y={-Math.PI/2} scale={[1,7,1]}/>
@@ -230,11 +213,20 @@ function Scene({stage,reveal,onFailure,onReady}: Props) {
   </>;
 }
 
+function viewportDensity(){
+  return renderDensity(window.innerWidth,window.innerHeight,window.devicePixelRatio);
+}
+
 function World(props:Props){
-  const touch=useMemo(()=>navigator.maxTouchPoints>0,[]);
-  return <Canvas camera={{position:[0,0,8],fov:42}} dpr={touch?[1,1.15]:[1,1.55]} gl={{alpha:true,antialias:!touch,powerPreference:"high-performance"}}>
+  const [density,setDensity]=useState(viewportDensity);
+  useEffect(()=>{
+    const resize=()=>setDensity(viewportDensity());
+    window.addEventListener("resize",resize);
+    return ()=>window.removeEventListener("resize",resize);
+  },[]);
+  return <Canvas camera={{position:[0,0,8],fov:42}} dpr={density} gl={{alpha:true,antialias:true,powerPreference:"high-performance"}}>
       <Scene {...props}/>
-      <FrameQueue stage={props.stage} reveal={props.reveal}/>
+      <FrameQueue/>
     </Canvas>;
 }
 

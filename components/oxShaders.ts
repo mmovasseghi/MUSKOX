@@ -48,8 +48,10 @@ export const bodyFragment=`
   varying float open;
   float sq(float v){return v*v;}
   void main(){
-    if(open>.95)discard;
     float u=grain.x,v=grain.y,id=grain.w;
+    float dv=fwidth(v);
+    vec2 footprint=fwidth(local.xy);
+    if(open>.95)discard;
     float horn=1.-step(.5,abs(grain.z-1.));
     float mane=1.-step(.5,abs(grain.z-2.));
     float nose=1.-step(.5,abs(grain.z-3.));
@@ -63,7 +65,9 @@ export const bodyFragment=`
     float bounce=exp(-sq((R.x-.69+.14*R.y)*6.))*(.9-.4*R.y);
     float kick=max(0.,dot(N,normalize(vec3(.72,.61,-.42))));
     float crown=pow(max(0.,dot(R,normalize(vec3(-.65,.66,.32)))),18.);
-    float thread=sin(488.*v+4.*sin(15.*u+v*19.))+sin(172.*v+u*6.);
+    // Fade frequencies above the screen sampling limit as locks recede.
+    float thread=sin(488.*v+4.*sin(15.*u+v*19.))*(1.-smoothstep(.003,.007,dv))
+                +sin(172.*v+u*6.)*(1.-smoothstep(.009,.019,dv));
     float weave=.83+.08*thread;
     vec3 steel=vec3(.015,.04,.078)+vec3(.17,.35,.51)*sun*sun
         +vec3(.11,.19,.26)*sky+vec3(.62,.82,1.)*(strip+.79*crown)
@@ -81,7 +85,7 @@ export const bodyFragment=`
       float groove=.5+.5*cos(v*75.398+u*8.);
       float carving=abs(v-.252-.029*sin(18.*u+v*15.));
       float tracing=exp(-carving*135.)*smoothstep(.15,.34,u);
-      color=(steel*1.19+vec3(.018,.068,.124))*(.90+.09*weave+.032*rings)+rim;
+      color=(steel*1.09+vec3(.018,.068,.124))*(.81+.09*weave+.13*rings)+rim;
       color+=vec3(.34,.68,.94)*(smoothstep(.73,1.,u)+.57*light);
       color=mix(color,vec3(1.,.61,.21)*(.56+.45*sun+.36*sky+.52*light),gold);
       color+=vec3(.36,.82,1.)*(inlay*(.4+light)+tracing*(.42+1.2*light)+.11*groove);
@@ -90,14 +94,15 @@ export const bodyFragment=`
       float x=abs(local.x)/(.697*(1.+.14*(local.y+.877)/.395))-.55;
       float y=(local.y+.877)/.395-.075-x*.68;
       float holes=sq(x/.245)+sq(y/.28);
-      float grainLight=.5+.25*sin(206.*x+cos(109.*y))+.25*sin(152.*y+sin(x*134.));
+      float pore=sin(206.*x+cos(109.*y))+sin(152.*y+sin(x*134.));
+      float grainLight=.5+.25*pore*(1.-smoothstep(.005,.013,max(footprint.x,footprint.y)));
       color=(steel*.42+rim*.54)*(.11+.89*smoothstep(.57,1.,holes))*(.81+.24*grainLight);
       color+=vec3(.28,.49,.6)*pow(sun,5.)*grainLight;
       color+=vec3(.11,.17,.21)*exp(-sq((holes-1.2)*5.));
     }else if(mane>.5){
       float band=exp(-sq((local.y-3.+mod(t*1.5,9.)+.37*local.x)*2.7));
       float fleck=pow(abs(sin(v*119.+u*6.)),10.);
-      float silk=.82+.18*sin(255.*v+u*9.+sin(66.*v+u*4.));
+      float silk=.82+.18*sin(255.*v+u*9.+sin(66.*v+u*4.))*(1.-smoothstep(.006,.013,dv));
       color=(steel*(.25+.58*id)+rim*.86)*weave*silk;
       color+=vec3(.07,.31,.51)*fleck*pow(max(0.,dot(R,normalize(vec3(-.15,.56,.81)))),5.);
       color+=vec3(.02,.36,.66)*(band*.6+pow(u,3.))*(.46+fleck)*id;

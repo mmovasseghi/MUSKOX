@@ -37,7 +37,7 @@ button:disabled{cursor:default;opacity:.58}
 .world{overflow:hidden;isolation:isolate;background:#061222}
 .portrait{object-fit:cover;object-position:40% 46%;transform-origin:74% 42%;will-change:transform,opacity}
 .plate{object-fit:cover;opacity:0;transform-origin:70% 50%}
-.portrait{opacity:1;transform-origin:74% 42%}
+.portrait{opacity:1;filter:contrast(1.055) brightness(1.055)}
 .instinct{--cx:70%;background:radial-gradient(ellipse 34% 48% at var(--cx) 44%,#365e86 0%,#0e3553 38%,#061932 70%,transparent),linear-gradient(167deg,#020c19,#071627 58%,#030917)}
 .instinct canvas{display:none}
 .instinct:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(112deg,transparent 0 10%,#73cfff0d 14%,transparent 18% 24%);mask-image:radial-gradient(ellipse at var(--cx) 0%,black,transparent 61%)}
@@ -193,7 +193,7 @@ div.guide{display:flex;flex-direction:column;max-height:min(88dvh,690px);padding
  .lite .effigy{width:min(99vw,54svh);top:32%}
  .engine{background:radial-gradient(ellipse at 50% 45%,#176f99,#030714 64%,#462518)}
  .portrait{height:69%;object-position:76% 42%;transform-origin:64% 40%;mask-image:linear-gradient(black 67%,transparent)}
- .shade{background:linear-gradient(180deg,#000b1aaa,transparent 24%,transparent 42%,#03132488 58%,#020f20 80%)}
+ .shade{background:linear-gradient(180deg,#000b1a99,transparent 21%,transparent 45%,#03132478 58%,#020f20 80%)}
  /* Share one fixed feather across plates so transformed images stay on
     the compositor instead of rasterizing a different mask on each cut. */
  .chapter-shade{background:linear-gradient(180deg,#020f2000 17%,#020f205c 42%,#020f20 66%);will-change:opacity}
