@@ -6,11 +6,12 @@ import "@fontsource-variable/vazirmatn";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "MUSKOX — Build · Create · Grow",
-  description: "The story of Mohammad Sina Movasseghi Nezhad, from his first line of code to leading technology and software development at Weket.",
+  title: "ماسک آکس | ساختن، آفریدن، رشد",
+  description: "روایت محمدسینا موثقی‌نژاد از اولین خط کد تا مدیریت فناوری و توسعهٔ نرم‌افزار در ویکت.",
   icons: { icon: "/mark.webp" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>;
+  // Keep the camera and navigation axes stable. Each text block owns its direction.
+  return <html lang="fa" dir="rtl"><body dir="ltr">{children}</body></html>;
 }

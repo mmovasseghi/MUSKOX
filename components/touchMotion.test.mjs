@@ -33,3 +33,23 @@ test("short cancellations and direct menu jumps have bounded playback", () => {
   assert(travelSeconds(Math.abs(dragPreview(30, 568))) < .35);
   assert(travelSeconds(6) < 3.2);
 });
+
+test("opening glides keep speed continuous through both camera ramp joins", () => {
+  const sample = u => travelProgress(u, 1, true);
+  assert.equal(sample(0), 0);
+  assert.equal(sample(1), 1);
+  const h = .0001;
+  for (const u of [.21, .68, 1]) {
+    const left = (sample(u)-sample(u-h))/h;
+    const right = (sample(u+h)-sample(u))/h;
+    assert(Math.abs(left-right)<.00001);
+  }
+  for (const fps of [15, 30, 60, 120]) {
+    let prev=0;
+    for (let frame=1; frame<=fps; frame++) {
+      const p=sample(frame/fps);
+      assert(p>prev && p<=1 && (p-prev)*fps<1.27);
+      prev=p;
+    }
+  }
+});

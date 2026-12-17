@@ -55,7 +55,8 @@ export function Weather({stage}:{stage:RefObject<number>}){
           float land=mix(.138,.236,horizontal);
           float ground=1.-smoothstep(.0,land*.81,abs(q.y+land));
           float strength=ground*(1.-smoothstep(.08,.54,length(q*vec2(1.,.33))));
-          if(chapter==4.||chapter==0.)strength*=.16;
+          if(chapter==4.)strength*=.16;
+          strength*=mix(.16,1.,smoothstep(.16,.79,s));
           if(gust+strength<.003)discard;
           vec2 dir=vec2(cos(a),sin(a));
           float drift=0.;
@@ -64,7 +65,7 @@ export function Weather({stage}:{stage:RefObject<number>}){
             drift=strength*smoothstep(.33,.77,mist);
           }
           vec3 shade=vec3(.47,.74,.96);
-          if(chapter==1.)shade=vec3(.37,.72,1.);
+          shade=mix(shade,vec3(.37,.72,1.),1.-smoothstep(.14,.85,abs(s-1.)));
           if(chapter==3.)shade=vec3(.34,.87,.89);
           // With no camera sweep only the ground fog contributes.
           if(gust<.0001){gl_FragColor=vec4(shade,drift*.41);return;}
@@ -91,6 +92,8 @@ export function Weather({stage}:{stage:RefObject<number>}){
           }
           ice+=light*light*.19;
           float veil=gust*(.29+.65*light)*smoothstep(.11,.63,f)*(.39+.61*smoothstep(.02,.24,min(v.y,1.-v.y)));
+          // Leave some contrast in the eye of the storm for the twin streams.
+          if(aspect<1.&&s<2.)veil*=.62+.24*smoothstep(.02,.44,length(q));
           gl_FragColor=vec4(mix(shade,ice,gust),min(.94,veil+drift*.41));
         }`}/>
   </mesh>;

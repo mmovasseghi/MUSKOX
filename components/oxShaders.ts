@@ -2,7 +2,7 @@
 const formation=`
   float front(vec3 p,float cut){
     float side=abs(p.x)*.038;
-    float sweep=(cut<0.?p.y:-p.y)*.055;
+    float sweep=(1.-2.*smoothstep(-.12,.12,cut))*p.y*.055;
     return abs(cut)+side+sweep+.021*sin(8.*p.y+3.*p.x);
   }
 `;
@@ -163,7 +163,7 @@ export const coronaFragment=`
   }`;
 
 export const frostVertex=`${formation}
-  uniform float cut,t,px;
+  uniform float cut,t,px,portrait;
   attribute float seed;
   varying vec3 tint;
   void main(){
@@ -180,6 +180,25 @@ export const frostVertex=`${formation}
     gl_Position=projectionMatrix*mv;
     gl_PointSize=clamp(px*(1.3+2.7*seed*seed+spread*2.)*7./max(1.,-mv.z),1.,9.);
     float f=smoothstep(.19,.46,wave)*(1.-smoothstep(.62,.98,abs(cut)));
+    if(portrait>.5){
+      // The crystals follow two helical streams in view space. The incoming
+      // sweep winds down onto the head, the outgoing one traces the M.
+      float k=abs(cut), flow=smoothstep(.26,.83,k);
+      float side=position.x<0.?-1.:1.;
+      float u=fract(seed*53.17);
+      float spin=6.283185*(u+1.17*k)+.44*t;
+      float arc=sin(u*3.141593);
+      vec2 trail=cut<0.?
+        vec2(.76*cos(spin)+.11,.43+1.37*(u-.5)):
+        vec2(.08+.74*u,.35+.39*arc-.19*u+.09*sin(spin));
+      trail.x*=side;
+      trail+=position.xy*vec2(.071,.053)*(1.3-arc*.65);
+      vec3 path=vec3(trail.x/projectionMatrix[0][0],trail.y/projectionMatrix[1][1],-1.);
+      mv.xyz=mix(mv.xyz,path*(6.+1.25*cos(spin)),flow);
+      gl_Position=projectionMatrix*mv;
+      gl_PointSize=mix(gl_PointSize,px*(1.1+2.15*seed),flow);
+      f*=1.-flow*.57;
+    }
     tint=mix(vec3(.12,.56,.97),vec3(.83,.98,1.),seed)*f*(.56+.4*cos(t*4.+seed*47.));
   }`;
 
@@ -204,7 +223,8 @@ export const dustFragment=`
   varying vec3 tint;
   void main(){
     vec2 p=gl_PointCoord-.5;
-    gl_FragColor=vec4(tint,1.-smoothstep(.0,.48,abs(p.x)+abs(p.y)));
+    float sparkle=1.-smoothstep(.0,.48,abs(p.x)+abs(p.y));
+    gl_FragColor=vec4(tint,smoothstep(.0,.85,max(tint.b,tint.r))*.42)*sparkle;
   }`;
 
 export const hairVertex=`

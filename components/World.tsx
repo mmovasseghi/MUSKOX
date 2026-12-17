@@ -16,7 +16,7 @@ type Props = {stage: RefObject<number>, onFailure:()=>void, onReady:()=>void};
 
 // Keep input and text moving on slow GPUs. Never queue a third frame
 // behind two unfinished ones. The next draw uses the newest camera pose.
-function FrameQueue(){
+function FrameQueue({stage}:{stage:RefObject<number>}){
   const pending=useRef<WebGLSync[]>([]);
   const gl=useThree(state=>state.gl);
   useEffect(()=>{
@@ -24,12 +24,30 @@ function FrameQueue(){
     const queue=pending.current;
     return ()=>{for(const fence of queue.splice(0))context.deleteSync(fence);};
   },[gl]);
-  useFrame(({scene,camera})=>{
+  const stats=useRef({frames:0,elapsed:0,fast:0});
+  useFrame(({scene,camera,setDpr,size},dt)=>{
     const context=gl.getContext() as WebGL2RenderingContext;
     const queue=pending.current;
+    const sample=stats.current;
+    if(!document.hidden)sample.elapsed+=Math.min(dt,.25);
     if(queue.length>=2){
       if(context.clientWaitSync(queue[0],0,0)===context.TIMEOUT_EXPIRED)return;
       context.deleteSync(queue.shift()!);
+    }
+    // Only count frames submitted to the GPU. A busy fence can otherwise
+    // look like 60 fps and raise resolution during a heavy shot.
+    sample.frames++;
+    if(sample.elapsed>1.4 && Number.isInteger(stage.current)){
+      const dpr=gl.getPixelRatio(),fps=sample.frames/sample.elapsed;
+      const portrait=size.width<=size.height;
+      const min=portrait?.85:1, max=portrait?1.5:1.55;
+      sample.fast=fps>56?sample.fast+1:0;
+      if(fps<46&&dpr>min)setDpr(Math.max(min,dpr-(fps<30?.35:.2)));
+      else if(sample.fast>=3&&dpr<max&&dpr<window.devicePixelRatio){
+        setDpr(Math.min(max,window.devicePixelRatio,dpr+.1));
+        sample.fast=0;
+      }
+      sample.frames=sample.elapsed=0;
     }
     gl.render(scene,camera);
     const fence=context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE,0);
@@ -116,7 +134,9 @@ function Scene({stage,onFailure,onReady}: Props) {
         const rect=gl.getScissor(new THREE.Vector4()), scissor=gl.getScissorTest();
         scene.traverse(obj=>{if(!obj.visible){hidden.push(obj);obj.visible=true;}});
         try{
-          gl.setScissor(0,0,1,1);
+          // Exercise actual fragments at the centre of the model. A corner
+          // scissor misses the head, leaving first-use work for the swipe.
+          gl.setScissor(size.width*.5-12,size.height*.5-12,24,24);
           gl.setScissorTest(true);
           gl.render(scene,camera);
         }finally{
@@ -124,13 +144,22 @@ function Scene({stage,onFailure,onReady}: Props) {
           gl.setScissor(rect);
           gl.setScissorTest(scissor);
         }
-        requestAnimationFrame(()=>{if(!disposed)onReady();});
+        const ctx=gl.getContext() as WebGL2RenderingContext;
+        const fence=ctx.fenceSync(ctx.SYNC_GPU_COMMANDS_COMPLETE,0);
+        const check=()=>{
+          if(!disposed&&fence&&ctx.clientWaitSync(fence,0,0)===ctx.TIMEOUT_EXPIRED){
+            requestAnimationFrame(check);
+            return;
+          }
+          if(fence)ctx.deleteSync(fence);
+          if(!disposed)onReady();
+        };
+        requestAnimationFrame(check);
       }catch{if(!disposed)onFailure();}
     });
     return ()=>{disposed=true;cancelAnimationFrame(frame);};
   },[gl,scene,camera,onReady,onFailure]);
   const mobile=size.width<=size.height;
-  const frameStats=useRef({samples:0,elapsed:0,fast:0});
   const rig=useRef<THREE.Group>(null!);
   const aim=useRef(new THREE.Vector2());
   const tilt=useMemo(()=>new THREE.Vector2(),[]);
@@ -141,27 +170,10 @@ function Scene({stage,onFailure,onReady}: Props) {
     window.addEventListener("pointermove",move);
     return ()=>{window.removeEventListener("pointermove",move);canvas.removeEventListener("webglcontextlost",onFailure);};
   },[gl,onFailure]);
-  useFrame(({camera,clock,setDpr},dt)=>{
-    // Back off on fill rate if a device cannot sustain the initial DPR.
-    const stats=frameStats.current;
-    if(dt<.25 && !document.hidden){
-      stats.samples++;
-      stats.elapsed+=dt;
-      if(stats.elapsed>1.2 && Math.abs(stage.current-Math.round(stage.current))<.002){
-        const dpr=gl.getPixelRatio(),fps=stats.samples/stats.elapsed;
-        // Vary pixel density only. All passes and motion remain intact.
-        const min=mobile?.85:1, max=mobile?1.5:1.55;
-        stats.fast=fps>56?stats.fast+1:0;
-        if(fps<46&&dpr>min)setDpr(Math.max(min,dpr-(fps<30?.35:.2)));
-        else if(stats.fast>=3&&dpr<max&&dpr<window.devicePixelRatio){
-          setDpr(Math.min(max,window.devicePixelRatio,dpr+.1));
-          stats.fast=0;
-        }
-        stats.samples=stats.elapsed=0;
-      }
-    }
+  useFrame(({camera,clock},dt)=>{
     const s=stage.current, t=clock.elapsedTime, i=Math.round(s), d=s-i;
-    const beat=Math.sin(Math.PI*s)**4;
+    const opening=mobile&&s<2;
+    const beat=Math.sin(Math.PI*s)**(opening?2:4);
     const h=6.142,w=h*size.width/size.height;
     const short=mobile&&size.height<735;
     const x=mobile?0:w*.207, y=mobile?h*(i===5||i===6?(short?.259:.229):i===3?.176:.204):0;
@@ -170,8 +182,16 @@ function Scene({stage,onFailure,onReady}: Props) {
     const orbit=Math.sin((s%1)*Math.PI*2)*beat;
     const bank=[.09,-.16,.35,-.23,.34,-.18,0][Math.floor(s)];
     tilt.lerp(aim.current,1-Math.exp(-dt*4));
-    camera.position.set(beat*(x+1.25*Math.cos(angle)),beat*(y+1.38*Math.sin(angle)),8-beat*4.4);
-    camera.rotation.z=beat*bank+orbit*.14;
+    if(opening){
+      // Track the horn tips in portrait. Push into the storm on a rising
+      // arc, then orbit in the opposite direction to reveal the crest.
+      const side=s<1?-1:1;
+      camera.position.set(side*(.19*beat+.38*orbit),beat*(s<1?.6:.48)+orbit*.16,8-beat*(s<1?2.7:2.25));
+      camera.rotation.z=side*(.048*beat+.073*orbit);
+    }else{
+      camera.position.set(beat*(x+1.25*Math.cos(angle)),beat*(y+1.38*Math.sin(angle)),8-beat*4.4);
+      camera.rotation.z=beat*bank+orbit*.14;
+    }
     const group=rig.current;
     group.position.set(x,y+scale*.064*Math.sin(t*1.26),0);
     group.scale.setScalar(scale);
@@ -179,15 +199,16 @@ function Scene({stage,onFailure,onReady}: Props) {
     group.children.forEach((obj,k)=>{
       obj.visible=k+2===i||(k===0&&i===6);
       if(!obj.visible) return;
-      const inFrame=1-THREE.MathUtils.smoothstep(Math.abs(d),.33,.5);
+      const reveal=opening&&i===2;
+      const inFrame=1-THREE.MathUtils.smoothstep(Math.abs(d),reveal?.23:.33,.5);
       const enter=Math.max(0,-d*2),exit=Math.max(0,d*2);
       obj.scale.setScalar(inFrame*(1-.46*enter+.58*exit)*(i===6?.81:1));
       obj.rotation.set(.085*Math.sin(t*.84)+d*d*(i===3?-1:1),
         Math.sin(t*.63)*.13+d*Math.abs(d)*[0,0,-2.5,1.75,6.4,-3,2.5][i],
         d*d*(i===4?2:-.61));
-      obj.position.set(enter*enter*1.15,exit*exit*(i===3?-2.9:1.12),-2*enter+exit);
+      obj.position.set(enter*enter*(reveal?.32:1.15),exit*exit*(i===3?-2.9:1.12),-2*enter+exit);
     });
-  });
+  },-1);
   return <>
     <Environment frames={1} resolution={64}>
       <Lightformer intensity={7} position={[0,4,0]} rotation-x={Math.PI/2} scale={[9,3,1]}/>
@@ -216,7 +237,7 @@ function World(props:Props){
   const touch=useMemo(()=>navigator.maxTouchPoints>0,[]);
   return <Canvas camera={{position:[0,0,8],fov:42}} dpr={touch?[1,1.15]:[1,1.55]} gl={{alpha:true,antialias:!touch,powerPreference:"high-performance"}}>
       <Scene {...props}/>
-      <FrameQueue/>
+      <FrameQueue stage={props.stage}/>
     </Canvas>;
 }
 

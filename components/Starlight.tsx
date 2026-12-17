@@ -75,6 +75,11 @@ export function Starlight({stage,mobile}:{stage:RefObject<number>,mobile:boolean
           else if(edge<4.)trail=vec2(side*.44*cos(a),.38*side*sin(a));
           else if(edge<5.)trail=vec2((t-.5)*aspect*1.4,side*(t-.46)*.97);
           else trail=vec2(side*(.22+.18*sin(a)),t*1.6-.78);
+          if(mobile>.5&&edge<2.){
+            // Follow the two streams of frost through the upper frame.
+            if(edge<1.)trail=vec2(side*aspect*.38*cos(a+.42),.18+.29*sin(a));
+            else trail=vec2(side*aspect*(.48-.52*t),.14+.21*sin(t*3.14159));
+          }
           if(edge>=2.&&edge<5.&&side>0.)color=mix(color,warm,blend);
           p=mix(p,trail,blend);
           p+=vec2(spark-.5,depth)*(.002+.093*tail*tail)*(.55+.45*sin(seed*61.));

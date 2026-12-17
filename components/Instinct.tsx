@@ -17,13 +17,13 @@ export function Instinct({stage,mobile,tilt}:Props){
   const corona=useRef<THREE.Mesh>(null!);
   const model=useMemo(()=>sculpt(mobile),[mobile]);
   const shaders=useMemo(()=>{
-    const uniforms={t:{value:0},cut:{value:0},px:{value:1},blink:{value:1}};
+    const uniforms={t:{value:0},cut:{value:0},px:{value:1},blink:{value:1},portrait:{value:0}};
     const base={uniforms,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending};
     const body=new THREE.ShaderMaterial({uniforms,transparent:true,side:THREE.DoubleSide,
       forceSinglePass:true,vertexShader:bodyVertex,fragmentShader:bodyFragment});
     const hair=new THREE.ShaderMaterial({...base,vertexShader:hairVertex,fragmentShader:hairFragment});
-    const dust=new THREE.ShaderMaterial({...base,vertexShader:dustVertex,fragmentShader:dustFragment});
-    const frost=new THREE.ShaderMaterial({...base,vertexShader:frostVertex,fragmentShader:dustFragment});
+    const dust=new THREE.ShaderMaterial({...base,premultipliedAlpha:true,vertexShader:dustVertex,fragmentShader:dustFragment});
+    const frost=new THREE.ShaderMaterial({...base,premultipliedAlpha:true,vertexShader:frostVertex,fragmentShader:dustFragment});
     const halo=new THREE.ShaderMaterial({...base,premultipliedAlpha:true,vertexShader:planeVertex,fragmentShader:coronaFragment});
     const eye=new THREE.ShaderMaterial({...base,premultipliedAlpha:true,vertexShader:planeVertex,fragmentShader:eyeFragment});
     const breath=new THREE.ShaderMaterial({...base,vertexShader:planeVertex,
@@ -43,15 +43,17 @@ export function Instinct({stage,mobile,tilt}:Props){
   },[]);
   useEffect(()=>()=>Object.values(model).forEach(g=>g.dispose()),[model]);
   useEffect(()=>()=>Object.values(shaders).forEach(m=>{if(m instanceof THREE.Material)m.dispose();}),[shaders]);
-  useFrame(({size,gl})=>{
+  useFrame(({size,gl,camera})=>{
     const anchor=root.current,d=stage.current-1;
-    anchor.visible=Math.abs(d)<.52;
+    const span=mobile?.62:.52;
+    anchor.visible=Math.abs(d)<span;
     if(!anchor.visible)return;
     const t=beat()*.75,h=6.142,w=h*size.width/size.height;
     const scale=mobile?Math.min(w*.145,h*.073):Math.min(w*.066,h*.132);
-    const inhale=Math.sin(t*Math.PI/3),cut=d/.52;
-    anchor.position.set(mobile?0:w*.195,mobile?h*(size.height>size.width*2?.154:.19):0,-.18+1.14*d);
-    anchor.scale.setScalar(scale*(1+.16*d));
+    const inhale=Math.sin(t*Math.PI/3),cut=d/span;
+    const parallax=mobile?camera.position.x*.78:0;
+    anchor.position.set(mobile?parallax:w*.195,mobile?h*(size.height>size.width*2?.154:.19):0,-.18+(mobile?.53:1.14)*d);
+    anchor.scale.setScalar(mobile?scale*(1-.11*Math.abs(d))*camera.position.z/8:scale*(1+.16*d));
     anchor.rotation.set(mobile?.156:0,-Math.atan(anchor.position.x/8),0,"YXZ");
     const head=skull.current;
     const bow=Math.pow(.5+.5*Math.cos((t-1.7)*Math.PI/3),9);
@@ -65,11 +67,12 @@ export function Instinct({stage,mobile,tilt}:Props){
     head.position.y=.065*inhale+.075-.13*bow;
     head.scale.setScalar(1+.025*inhale);
     head.rotation.set(tilt.y*.16+.066*inhale+.115*bow+.41*Math.max(0,-cut),
-      .16*Math.sin(t*.524)+tilt.x*.46+.81*cut,.031*Math.sin(t*1.05)+cut*.17);
+      .16*Math.sin(t*.524)+tilt.x*.46+(mobile?.57:.81)*cut,.031*Math.sin(t*1.05)+cut*.17);
     corona.current.position.z=-1.96+.26*Math.sin(t*1.047);
     const u=shaders.uniforms;
     u.t.value=t;
     u.cut.value=cut;
+    u.portrait.value=mobile?1:0;
     u.px.value=gl.getPixelRatio();
     u.blink.value=1-.99*Math.exp(-(((t+1.73)%6-3.4)**2/.006));
   });

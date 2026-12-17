@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { gsap } from "gsap";
 import { ids, stories, type Language } from "../lib/story";
 import { directScroll } from "../components/directScroll";
+import { InstinctSky } from "../components/InstinctSky";
 import { Action, Contacts } from "../components/Links";
 import Sound from "../components/Sound";
 import Guide, { Spark } from "../components/Guide";
@@ -20,7 +21,7 @@ class Guard extends Component<{children:ReactNode,fail:()=>void},{error:boolean}
 const num = (i:number) => String(i+1).padStart(2,"0");
 
 export default function Page() {
-  const [lang, setLang] = useState<Language>("en");
+  const [lang, setLang] = useState<Language>("fa");
   const [index, setIndex] = useState(0);
   const [panel,setPanel] = useState<"chapters" | "guide" | null>(null);
   const [reduced,setReduced] = useState(true);
@@ -34,7 +35,11 @@ export default function Page() {
   const modal = useRef<HTMLDialogElement>(null);
   const fa = lang === "fa", story = stories[lang];
   const dir = fa ? "rtl" : "ltr";
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => {
+    document.documentElement.lang=lang;
+    document.documentElement.dir=dir;
+    document.title=fa?"ماسک آکس | ساختن، آفریدن، رشد":"MUSKOX — Build · Create · Grow";
+  }, [lang,dir,fa]);
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const motion = () => {setReduced(media.matches);if(media.matches)ready();};
@@ -109,20 +114,21 @@ export default function Page() {
   const menu = fa?"فصل‌ها":"Menu";
   const ask = fa?"از ماسک آکس بپرس":"Ask MUSKOX";
   return <>
-    {!entered && <div className="loader" role="status" aria-label="Loading MUSKOX">
+    {!entered && <div className="loader" role="status" aria-label="در حال آماده‌سازی ماسک آکس">
       <div className="ice-ring"><img src="/mark.webp" width="1280" height="698" alt="" fetchPriority="high"/></div>
-      <strong>MUSKOX</strong><span/>
+      <strong dir="rtl">ماسک آکس</strong><span/>
     </div>}
     <div className={fa?"site fa":"site"} data-chapter={index} inert={!entered}>
     <div className="world" aria-hidden>
       {["muskox","instinct","glacier","aurora","engine","vault","horizon"].map((name,i)=>
-        name==="engine" || name==="instinct" ? <div key={name} className={"plate "+name}/> :
+        name==="instinct" ? <InstinctSky key={name}/> :
+        name==="engine" ? <div key={name} className={"plate "+name}/> :
         <picture key={name}>
           <source media="(max-aspect-ratio: 2/3)" srcSet={"/"+(i===6?"aurora":name)+"-portrait.webp"}/>
           <img className={"plate "+(i===0?"portrait":name)} src={"/"+(i===6?"aurora":name)+".webp"} alt=""
             decoding="async" fetchPriority={i===0?"high":"low"}/>
         </picture> )}
-      <div className="shade"/>
+      <div className="shade"><div className="chapter-shade"/></div>
       {gpu && !reduced && <Guard fail={fallback}><World stage={stage} onFailure={fallback} onReady={ready}/></Guard>}
       {(!gpu||reduced||!painted) && <div className="lite">
         {index===1 && <QuietOx/>}

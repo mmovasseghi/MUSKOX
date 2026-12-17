@@ -10,6 +10,7 @@ function ease(a:number, b:number, value:number) {
 export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i:number)=>void){
   const plates = Array.from(document.querySelectorAll<HTMLElement>(".plate"));
   const light = document.querySelector<HTMLElement>(".exposure")!;
+  const shade = document.querySelector<HTMLElement>(".chapter-shade")!;
   const sections = Array.from(document.querySelectorAll<HTMLElement>("main section"));
   const boxes = sections.map(s=>s.firstElementChild as HTMLElement);
   const rows = boxes.map(el=>Array.from(el.children) as HTMLElement[]);
@@ -18,7 +19,7 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
   const touch=matchMedia("(any-pointer: coarse)");
   let offsets:number[]=[], heights:number[]=[], height=0;
   let target=0, active=-1, dirty=true, paged=false, y=0;
-  let flight:{from:number,to:number,start:number,duration:number}|undefined;
+  let flight:{from:number,to:number,elapsed:number,duration:number,opening:boolean}|undefined;
   let drag:{id:number,x:number,y:number,origin:number,from:number,dy:number}|undefined;
   let suppressClickUntil=0;
   function preventSwipeClick(e:MouseEvent){
@@ -85,21 +86,28 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
     const dt=Math.min(now-lastTick,350)/1000;
     lastTick=now;
     const delta=target-stage.current;
-    if(!dirty && (!delta||drag?.dy))return;
+    if(!dirty && !delta && !drag?.dy)return;
     dirty=false;
     const gap=Math.abs(delta);
     let t=stage.current;
     if(paged && drag?.dy){
       flight=undefined;
       const progress=dragPreview(drag.dy,height);
-      t=Math.min(last,Math.max(0,drag.origin+progress));
+      const aim=Math.min(last,Math.max(0,drag.origin+progress));
+      // Interpolate sparse touch samples without delaying the first response.
+      if(Math.abs(aim-t)<.0001)return;
+      t+=(aim-t)*(1-Math.exp(-dt*32));
       speed=0;
     }else if(paged){
       // Retarget from the current pose, never queue or lock out new input.
       if(!flight||flight.to!==target){
-        flight={from:t,to:target,start:now,duration:travelSeconds(gap)};
+        const opening=Math.max(target,t)<=2 && gap>.3 && gap<=1;
+        flight={from:t,to:target,elapsed:0,duration:travelSeconds(gap),opening};
+      }else{
+        // A late frame must not jump across the horn reveal.
+        flight.elapsed+=flight.opening?Math.min(dt,.07):dt;
       }
-      const progress=travelProgress((now-flight.start)/1000,flight.duration);
+      const progress=travelProgress(flight.elapsed,flight.duration,flight.opening);
       t=flight.from+(flight.to-flight.from)*progress;
       if(progress===1||!gap){t=target;flight=undefined;}
     }else{
@@ -123,7 +131,9 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
     const next=Math.round(t);
     if(next!==active){active=next;select(next);}
     const phase=t%1;
-    light.style.opacity=reduced?"0":String(Math.pow(Math.sin(phase*Math.PI),10)*.33);
+    if(t<=1||shade.style.opacity!=="1")shade.style.opacity=String(reduced?Number(next>0):ease(.12,.79,t));
+    const opening=paged&&t<2;
+    light.style.opacity=reduced?"0":String(Math.pow(Math.sin(phase*Math.PI),opening?6:10)*(opening?.19:.33));
     light.style.transform="translate3d("+((phase-.5)*30)+"%,0,0)";
     plates.forEach((plate,i)=>{
       const d=t-i, distance=Math.abs(d), box=boxes[i];
@@ -135,18 +145,19 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
       const enter=ease(0,.7,-d), leave=ease(0,.7,d);
       plate.style.opacity=String(reduced?Number(i===active):1-ease(.29,.68,distance));
       const bank=[-3,5,-9,3,12,-6,0][i];
-      const zoom=1+leave*[.74,.9,.56,.86,1,.67,0][i]+enter*.44;
+      const zoom=opening?1+leave*(i===0?.45:.36)+enter*.28:1+leave*[.74,.9,.56,.86,1,.67,0][i]+enter*.44;
       plate.style.transform=reduced?"":"scale("+zoom+") rotate("+(bank*(leave-enter))+"deg)";
       const shift=Math.max(0,Math.min(heights[i]-height,y-offsets[i]));
       const pin=y-offsets[i]-shift;
       const fade=reduced?1:1-ease(.102,.455,distance);
       box.style.visibility=fade>0?"visible":"hidden";
       box.style.opacity=String(fade);
-      box.style.transform=reduced?"":"translate3d(0,"+(pin-d*height*.19)+"px,0)";
+      box.style.transform=reduced?"":"translate3d(0,"+(pin-d*height*(opening?.082:.19))+"px,0)";
       box.style.filter=touch.matches||fade===1||!fade?"":"blur("+((1-fade)*10)+"px)";
       if(i>0)rows[i].forEach((row,j)=>{
         const delayed=ease(.04,.47,distance*(1+j*.21));
-        row.style.transform=reduced?"":"translate3d("+(-delayed*55)+"px,"+(-Math.sign(d)*delayed*42)+"px,0)";
+        const x=opening?12:55, rise=opening?15:42;
+        row.style.transform=reduced?"":"translate3d("+(-delayed*x)+"px,"+(-Math.sign(d)*delayed*rise)+"px,0)";
       });
     });
   }
