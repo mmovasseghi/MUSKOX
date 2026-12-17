@@ -112,3 +112,34 @@ ad5d25dffd5a438f13b712ab5cfdfcfef5072d7c7010ccd9d8691f5c4d539eda  docs/continuit
 7342983abf4ba225f8d67642ba032f5bfc8715882a154f2b20b2cf440ac8da91  docs/continuity/PROJECT-BRIEF.md
 7cce40701aeca6062091c302010a8f5b6769d0bad8f2b1e85139b764fd9891bc  docs/continuity/STATE.md
 ```
+
+## Mobile cinematics and score · 2026-12-17
+
+The owner supplied a transparent 1024×341 WeSwap wordmark, SHA-256 f89cf04dd9e97eaa57dd7f5d4a3d5750bac493b87fd90e68caa72e5d7df85e1c. Its alpha boundary was traced at 128, smoothed and sampled into components/weswap.json. Wordmark.tsx extrudes the six outlines and inner counter and shades the moving letters. Original PNG omitted. New TypeScript and shaders are authored for this site. The seven original motifs, oscillators, stereo impulse and noise are synthesized in score.ts without recorded music. Course tokens are custom typographic artwork.
+
+The 670×720 WebP fallbacks for the ascent, exchange and library use Chrome WebGL renders from the new scenes, clipped at x 568 and y 20 in a 1280×760 viewport and encoded at quality 84. These static captures preceded final touch framing and exchange flare tuning. The old stones and summit files remain archived in Git and were omitted from this preview. SHA-256 of Git blobs from 243c5e2 and its continuity update follows.
+
+```text
+b34132e9a0ce92675167733d1a4f1f89839d5de6f3a3018b9c31df6774fbb41b  README.md
+04f603452b446c7aadb7e056f64c9cf5eca9ab4488ddc17ce4e09da0de2769c7  app/globals.css
+cd3fc6dcd221ab906a07e723672956d6e63fb4fd95679455e7b0b00d4dce462f  app/page.tsx
+a00b682fd14dcb3ef64353dd7a9e143063ed99089aaaf2adb163148188f07688  components/Artifacts.tsx
+565e314dd150da24969cba5e2f1f62285065a2905d0b83fa79a9ebf0ca285e58  components/Ascent.tsx
+fc5b07d3073f2a2c15683eeb48657a60ee4eea315156cf72813d00482fb5b458  components/Flare.tsx
+2ea39846ccf1b817568f650b99e31df4d3882e7aca9ca3d67cc3a7b384e4ebf9  components/Sound.tsx
+33a004e7e60576ac5d5faac251f11c4f6ff18255c10e51ff83b024ac99124f74  components/Starlight.tsx
+52b2e3b15425d0adbd133116ca279e9e8f5f65c8128f7fb862ca4d7a76f89d29  components/Vault.tsx
+47984a37b7b012ddc5ee2badd8030d8e6e6268b607c3aa2cdc963cb075993b38  components/Wordmark.tsx
+cf4c2e59c2306aabbe08c0562f45f07856bc27fa2b15564fc3046a62d62395e3  components/World.tsx
+a3abf0fdfa3c9d028be89869aebd7bf6b9a744aa8d184567855ef4ab0d676f1b  components/directScroll.ts
+179b44f4f446a3afbc5812ba4c939f3191e924ce2350b5baf103774009451e8e  components/score.ts
+aa82334d5f90148a778e8477d8200d968adc577ef9161b20708514dade3e12f1  components/sculpture.ts
+426dc2ef1da0aa7fe11ef838f373c88577b9d51a0e185505d3edbbb6d54c6e8e  components/weswap.json
+5ffd6ccf1415890e01a649ffec801a50c3a3e20a86b21619da51fdde9a4c5f9c  docs/continuity/HISTORY.md
+7c1844e64b58320bfd95656150f350ed04c4cc549df5e3264cabfe4decf1ec47  docs/continuity/PROJECT-BRIEF.md
+1171663b0df94ac1a508f35ff78e1a45c0f5309414778feb6f271f429b3bef8e  docs/continuity/STATE.md
+484980bab3c4e8b0f49113a3c8f0228c677f496c915c0e5a1574a70ef7a76aa3  docs/continuity/sessions/2026-12-17-020.md
+9875312bb6a507ac8b006f472a2d9b9be32bf40b23aafff99c3cee6c17cc3135  public/ascent.webp
+e2a202e8abdd9b453ce6befb3d54fa96a3100fafdd7aa59a7af777a23078a40f  public/exchange.webp
+91b72eede013bbcdf5f90e5b0acd1a111fd389506247a72b74648a0b83e5097d  public/library.webp
+```

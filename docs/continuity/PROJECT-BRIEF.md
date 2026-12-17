@@ -33,3 +33,7 @@ Sina rejected the V3 point portrait, stepped crest, helix, wire globe and two po
 ## Instinct revision — 2026-12-17
 
 Sina rejected the photographic backdrop for the second chapter. He referenced the old particle head for direction and wants a closer likeness, higher visual quality and stronger cinematic animation. Scope is the second chapter. The luminous sculpted head, animated strands and blue mist are implementation choices pending review.
+
+## Mobile motion and music — 2026-12-17
+
+Sina prioritizes phones above other displays. Preserve the exchange rings, integrate his supplied WeSwap mark into the animation and expand the staircase into a larger spectacle. Replace the sparse and unrelated vault crystals with a scene about learning. Retain the feel of the transitions and slow them down with distinct events per chapter. Music defaults to enabled and must track the changing scenes. Browser autoplay restrictions still apply. The double stair, course medallions and 80 BPM score are implementation decisions pending review.
