@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 import { gsap } from "gsap";
+import { dragPreview, travelProgress, travelSeconds } from "./touchMotion";
 
 function ease(a:number, b:number, value:number) {
   const x = Math.max(0, Math.min(1, (value-a)/(b-a)));
@@ -17,6 +18,7 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
   const touch=matchMedia("(any-pointer: coarse)");
   let offsets:number[]=[], heights:number[]=[], height=0;
   let target=0, active=-1, dirty=true, paged=false, y=0;
+  let flight:{from:number,to:number,start:number,duration:number}|undefined;
   let drag:{id:number,x:number,y:number,origin:number,from:number,dy:number}|undefined;
   let suppressClickUntil=0;
   function preventSwipeClick(e:MouseEvent){
@@ -37,6 +39,7 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
     offsets=sections.map(s=>s.offsetTop);
     heights=sections.map(s=>s.offsetHeight);
     paged=!reduced && touch.matches && heights.every(h=>Math.abs(h-height)<=2);
+    if(!paged)flight=undefined;
     root.classList.toggle("paged",paged);
     drag=undefined;
     scroll();
@@ -53,7 +56,10 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
   function move(e:PointerEvent){
     if(!drag||drag.id!==e.pointerId)return;
     const dy=drag.y-e.clientY;
-    if(!drag.dy && (Math.abs(dy)<5||Math.abs(dy)<Math.abs(drag.x-e.clientX)))return;
+    if(!drag.dy){
+      if(Math.abs(dy)<5||Math.abs(dy)<Math.abs(drag.x-e.clientX))return;
+      drag.origin=stage.current;
+    }
     drag.dy=dy;
     dirty=true;
   }
@@ -84,13 +90,18 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
     const gap=Math.abs(delta);
     let t=stage.current;
     if(paged && drag?.dy){
-      const progress=Math.max(-1,Math.min(1,drag.dy/(height*.72)));
+      flight=undefined;
+      const progress=dragPreview(drag.dy,height);
       t=Math.min(last,Math.max(0,drag.origin+progress));
       speed=0;
     }else if(paged){
-      // Exponential catch-up stays reversible even on missed frames.
-      const step=Math.min(gap*(1-Math.exp(-dt*7.8)),dt*(1.65+Math.max(0,gap-1)*3));
-      t=gap<.002?target:t+Math.sign(delta)*step;
+      // Retarget from the current pose, never queue or lock out new input.
+      if(!flight||flight.to!==target){
+        flight={from:t,to:target,start:now,duration:travelSeconds(gap)};
+      }
+      const progress=travelProgress((now-flight.start)/1000,flight.duration);
+      t=flight.from+(flight.to-flight.from)*progress;
+      if(progress===1||!gap){t=target;flight=undefined;}
     }else{
       // Integrate in short steps to keep reversals stable on missed frames.
       const steps=Math.max(1,Math.ceil(dt*30)), slice=dt/steps;
