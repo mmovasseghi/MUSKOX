@@ -67,15 +67,20 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
     const dest=Math.min(last,Math.max(0,from+Math.sign(dy)));
     window.scrollTo({top:offsets[dest],behavior:"instant"});
     scroll();
-    paint(0,0);
+    lastTick=performance.now();
+    paint();
   }
 
-  let speed=0;
-  function paint(_:number,ms:number){
+  let speed=0, lastTick=performance.now();
+  function paint(){
+    // The ticker smooths long stalls to a nominal frame. Track elapsed time
+    // separately so a slow GPU doesn't stretch a short gesture into seconds.
+    const now=performance.now();
+    const dt=Math.min(now-lastTick,350)/1000;
+    lastTick=now;
     const delta=target-stage.current;
     if(!dirty && (!delta||drag?.dy))return;
     dirty=false;
-    const dt=Math.min(ms,100)/1000;
     const gap=Math.abs(delta);
     let t=stage.current;
     if(paged && drag?.dy){
@@ -87,13 +92,21 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
       const step=Math.min(gap*(1-Math.exp(-dt*7.8)),dt*(1.65+Math.max(0,gap-1)*3));
       t=gap<.002?target:t+Math.sign(delta)*step;
     }else{
-      const cruise=.59+Math.max(0,gap-1)*1.9;
-      const desired=Math.sign(delta)*Math.min(cruise,gap*4.25);
-      speed+=(desired-speed)*(1-Math.exp(-dt*8.3));
-      const step=speed*dt;
-      const settle=reduced||gap<.0004||(step*delta>0&&Math.abs(step)>=gap);
-      t=settle?target:Math.max(0,Math.min(last,t+step));
-      if(settle)speed=0;
+      // Integrate in short steps to keep reversals stable on missed frames.
+      const steps=Math.max(1,Math.ceil(dt*30)), slice=dt/steps;
+      for(let j=0;j<steps;j++){
+        const remaining=target-t, distance=Math.abs(remaining);
+        const cruise=.59+Math.max(0,distance-1)*1.9;
+        const desired=Math.sign(remaining)*Math.min(cruise,distance*4.25);
+        speed+=(desired-speed)*(1-Math.exp(-slice*8.3));
+        const step=speed*slice;
+        if(reduced||distance<.0004||(step*remaining>0&&Math.abs(step)>=distance)){
+          t=target;
+          speed=0;
+          break;
+        }
+        t=Math.max(0,Math.min(last,t+step));
+      }
     }
     stage.current=t;
     const next=Math.round(t);
@@ -128,7 +141,7 @@ export function directScroll(stage:RefObject<number>, reduced:boolean, select:(i
   }
   measure();
   stage.current=target;
-  paint(0,0);
+  paint();
   const observer=new ResizeObserver(measure);
   sections.forEach(s=>observer.observe(s));
   const events={pointerdown:begin,pointermove:move,pointerup:finish,pointercancel:finish,scroll,resize:measure};

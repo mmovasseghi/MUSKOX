@@ -216,7 +216,7 @@ function World(props:Props){
   const touch=useMemo(()=>navigator.maxTouchPoints>0,[]);
   return <Canvas camera={{position:[0,0,8],fov:42}} dpr={touch?[1,1.15]:[1,1.55]} gl={{alpha:true,antialias:!touch,powerPreference:"high-performance"}}>
       <Scene {...props}/>
-      {touch && <FrameQueue/>}
+      <FrameQueue/>
     </Canvas>;
 }
 
