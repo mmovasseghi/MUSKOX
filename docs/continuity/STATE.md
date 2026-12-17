@@ -79,3 +79,9 @@ Read /etc/ssh/ssh_host_rsa_key.pub through an authenticated SSH Easy session and
 ## Ordinary Windows SSH — verified 2026-12-17 18:39 Tehran
 
 Happ and sing-box were running. Happ's per-app direct setting displayed Windows OpenSSH as selected, but after reconnecting, an unbound OpenSSH test still timed out during the SSH banner. Binding OpenSSH to the Ethernet IPv4 reached the verified RSA host key and password authentication methods. A host-specific owner-local OpenSSH config now supplies that bind address and pinned key settings. The literal `ssh root@<supplied-server-address>` command reached a password prompt, verifying normal use without the helper. Authentication was not repeated in this turn; prior direct password login was verified separately. The bind address is a current DHCP address and may need updating if the computer's Ethernet IPv4 changes. No server or WeSwapX changes.
+
+## Production - 2026-12-17 16:24 UTC, browser checks through 16:26 UTC
+
+[Live site](https://muskox.weswapx.com/) serves the static export of b1372d42e98b02fc846e048c178411100146b847. Both GitHub branches were verified at that source revision before continuity updates. HTTPS root matched the packaged HTML. Health, JS gzip, audio range, web server syntax, exchange web response and unchanged exchange configuration checks passed. Dedicated rollback copies are outside the web root. No current old-domain host configuration. The old DNS A record still resolves and no signed-in Vira panel was available.
+
+See [032](sessions/2026-12-17-032.md) and [033-034](sessions/2026-12-17-033.md). The final touch simulation reached all 12 destinations. Heavy software rendering still shows intermittent stalls. Physical devices remain unmeasured. Local tests and SSH session ended.

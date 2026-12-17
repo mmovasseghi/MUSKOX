@@ -241,3 +241,52 @@ fc9229f578bdcfded20c504a9de3e3838560ea302103893db4d4939b2a823a3c  .qa/remotemmot
 58f805ae65a248f93260d396cb11a3ea8e281d69ad137875d1967aab636cb76d  .qa/remotemox2.jpg
 ea937c938525266f8d30e5fc98ab443c4f37249fba839afabcc284a1e480d731  .qa/remotemreturn24.jpg
 ```
+
+## 032-034 - 2026-12-17 - Production releases
+
+No new third-party art or soundtrack. The opening treatment reuses the original mark with CSS motion. The initial publication used the archive in 024. Code SHA-256 values are from Git blobs at b1372d4, with LF-normalized continuity notes. Changes were authored in this workspace.
+
+```text
+e80ae794572d0f7820a2843dbce34fbc7d93339b8c92cd2f60b2878ea2461a48  README.md
+888778bb3e381909a3be2d5fcf1db957e314040b7d3828abf84da80351c7a8c9  app/globals.css
+23502e414156ab54ec75b93bf1d1eee720008b69672a869373470e1536e4f3a0  app/page.tsx
+960c10dbe0ce2357bf4d9ac15a397a70c36a930dd8c8d1d23a9f55d8450c5a3d  components/Artifacts.tsx
+8db8f4f0fbfd291cbd4399282adc86463d19fa0065e6bd8ab959d750106ba39d  components/Instinct.tsx
+2c7d9ac4ffdd3c542b4916f6a58c2fc9625603d3c25f794ccc40ed7157be6205  components/Sound.tsx
+8c60fc3862e184aede0fc928a5120d4621b04c5d7f76f54ad3bce97bd2b9fc05  components/Weather.tsx
+94d6de496907bee18cb41acd976b79b43394de9209e0ca67bc1b3be72d3c7007  components/World.tsx
+981470f21cc47b894607b68bbeeed3df4f2541f1b33c01ef68333eccb6aac5ca  components/directScroll.ts
+b11d3028771201ad75caf8b34ad7ed64a3fb12f04868fdfce068ac4c037ed1f0  components/ox.test.mjs
+8e3ce688d63bdee3ef02cfe52549e8239b89159385745468bca99fde3291078b  components/ox.ts
+74e6942887269ab176a9c328d15c88f6ecb986593f2f9467a03cc715301f8763  components/oxShaders.ts
+642c25850303db3ea51f97ec8c898145ca4545049f04b0af8168bfa85def8a87  components/sculpture.ts
+3bf436c1fd2d5d6213b4b89775801aa259c7d28584d4bd3ce05d7a71ff2074f1  deploy/nginx.conf.example
+825e59c9b907340a2904364b09e50d204b350e78bee9add3c19c93083e369c48  deploy/package.py
+21f94499bccb99f0c3853d80358dcbb7675b27b8cbac14979947e3334fea3811  docs/continuity/START-HERE.md
+4a3b6b97b00a04eeca1407e3d6147e0132dc645127ec9db193f5fd5d21fc03fb  docs/continuity/PROJECT-BRIEF.md
+053eb2c6f32763598e99e46ecb5b6fc631ef39f6b3c12e49d98c24f840648bf0  docs/continuity/STATE.md
+1943fa3fa09723b3d043b1d46f7ce864fbc0afb72ccff5ec7ed7460773e0f87c  docs/continuity/HISTORY.md
+c7e07f016ba99bd004a2b1172b05ed3afe132abc6775f91f244fb2868c9666ab  docs/continuity/sessions/2026-12-17-032.md
+65d8b4a7106773191f457e3890c148b504697d02be806591fc3b2739a60ceb03  docs/continuity/sessions/2026-12-17-033.md
+```
+
+Local release archives made by deploy/package.py from Next static exports, replaced in sequence. Private QA captures from Chrome on the live site, excluded from Git. Do not publish the ZIP, built bundles or contact screenshots in the public repository.
+
+```text
+070c71936d03539d3f845e8b642cf19353cb1f9107e18115de0c6267d806f993  .qa/MUSKOX-site.zip (cc9ba09)
+a1caa8d69c5952f306971c83935af05115e0cb5dd113446660332604fd32798b  .qa/MUSKOX-site.zip (5b5d9fb)
+fdb665600724216f63fd54b8bec0e72c723306cdeb2cf2691c73dd89b3ffcb00  .qa/MUSKOX-site.zip
+3e9704dc8be6faddc8fd3b3c891fefa844d93247cd5ac61628464047f389a551  out/index.html
+3e9704dc8be6faddc8fd3b3c891fefa844d93247cd5ac61628464047f389a551  .qa/elapsed34.html
+e44684889af4a7b78cf52ab881a3540de81ceb3f40729f906873499711a70575  .qa/loader33.jpg
+75efa3e758d74045dac8c49de7d0d2e9f105d0c02f598f303093c18c0ca36924  .qa/end341.jpg
+cf92322033c872952cc474a17a3cb6bffb9214d45ae23eb8a4d1c954204ddf55  .qa/end342.jpg
+c482a051c6f82005c4f0e3e2adb8b9270e9e2fdb49bb5b44e0aec4a3cf4fe7d0  .qa/end346.jpg
+a841a40cf487399cb401c02507d4c84c7365e4bc2aa313f415c2ee0a5b586d6d  .qa/stress341.jpg
+74f91c6c08e34f8f2ed41b694bb2dcd16ef1ab3927ec4bbdf072df1428dbacde  .qa/stress342.jpg
+b2377e551a56ec19809869479576a739f5fdfd145ba5373d9b020c0a9a379f8c  .qa/stress346.jpg
+e0a509b04ac19de32341e7a443fe8bbbc712635013cbefcde2670e5a94806a01  .qa/nav33true2.jpg
+35f172c05a8849bc2f20fe798ccbaeb9a1d0949aca4dffd4a90f5a265acd95d5  .qa/nav33true6.jpg
+60e4ea51c466ed47ed1896d9fe37b973d9ed3962db2c0867d67b9bde6c1d6989  .qa/nav33false2.jpg
+d02c4f13a3e94de874a0484f1d6774555e21f35756d17806cd91bced37278d11  .qa/nav33false6.jpg
+```

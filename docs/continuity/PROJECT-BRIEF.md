@@ -53,3 +53,7 @@ Confirmed by Sina in [024](sessions/2026-12-17-024.md). Use ماسک آکس, و�
 ## Production domain — 2026-12-17
 
 Confirmed by Sina. Publish the current MUSKOX site at https://muskox.weswapx.com/ on his server, remove the prior MUSKOX site and its old-domain host configuration, and preserve the WeSwapX application and infrastructure. The domain change is authorized. Server and DNS access must be checked before cutover.
+
+## Loading and touch navigation - 2026-12-17
+
+Sina reconfirmed https://muskox.weswapx.com/ and prioritized mobile scroll responsiveness, preserving the cinematic scenes. The opening loader should cover image preparation. Persian must display with the intended fonts on first switch. Check the original emblem in chapters 3 and 7 on the live site.

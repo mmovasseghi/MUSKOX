@@ -150,3 +150,15 @@ Owner asked for ordinary system SSH to work without the helper. [Sanitized reque
 ## 031 — Ordinary SSH reaches authentication — 2026-12-17 Tehran
 
 Owner clarified that the VPN should stay enabled while SSH uses the ordinary connection. [Verified routing, local OpenSSH configuration, test and intended reply](sessions/2026-12-17-031.md). A host-specific local OpenSSH configuration binds the Ethernet address. The literal SSH command reached the server's password prompt. No server changes.
+
+## 032 - Production cutover - 2026-12-17 Tehran
+
+[Redacted deployment request and verified results](sessions/2026-12-17-032.md). The new dedicated HTTPS site replaced the former publication. The renewal test succeeded after a dependency repair. No final answer before interruption. Old DNS pending.
+
+## 033 - Mobile load and scrolling - 2026-12-17 Tehran
+
+[Owner message and combined reply](sessions/2026-12-17-033.md). The owner confirmed the current domain and flagged late assets, font swaps, missing crests and slow touch navigation. The baseline missed chapter 7. See 034 for the completed release.
+
+## 034 - Follow-through and release - 2026-12-17 Tehran
+
+[Prompt, release links, browser results, limits and intended reply](sessions/2026-12-17-033.md). Published cc9ba09, 5b5d9fb and b1372d4 in sequence. Corrected a desktop menu timeout found in follow-up testing. Physical device checks and former DNS removal remain open.
